@@ -13,7 +13,7 @@ def split(data: str, special_tokens: list[str]) -> tuple[list[str], list[str]]:
 
 def pretokenizer(PAT: str, data: str, special_tokens: list[str]) -> list[list[str]]:
     # 先处理特殊token，再按PAT 预分词
-    chunk_list, _ = split(data, special_tokens) 
+    chunk_list, _ = split(data, special_tokens)
     out = []
     for chunk in chunk_list:
         out.append(re.findall(PAT, chunk))
@@ -51,7 +51,7 @@ def tokenizer_train_step(pre_tokens: list[list[str]], vocab: dict[int, bytes], m
             else:
                 merge_freq[merge] = times * count
 
-    
+
     if not merge_freq:
         return
 
@@ -109,7 +109,7 @@ def tokenizer_encode(PAT: str, data: str, special_tokens: list[str], vocab: dict
     i = 0
     for chunk in chunks:
         for pile in re.findall(PAT, chunk):
-            IDs += encode(pile, vocab, merges) 
+            IDs += encode(pile, vocab, merges)
         if(i < len(special_token)):
             IDs += [special_token_ID[i]]
             i += 1
@@ -133,7 +133,7 @@ def tokenizer_train(PAT: str, data: str, special_tokens: list[str], vocab: dict[
 
 
 def main():
-    
+
     PAT = r"""'(?:[sdmt]|ll|ve|re)| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+"""
     data = "yes yes yes |fly fly fly fly fly| fly fly fly fly u i o op oi <eof> ioio <eof>"
     special_tokens = ['|', '<eof>']
@@ -147,7 +147,7 @@ def main():
     decoded = tokenizer_decode(encoded, vocab)
     print(encoded)
     print(decoded)
-    
+
     tokenizer_train(PAT, data, special_tokens, vocab, merges, train_steps = 6)
 
     print(vocab)
