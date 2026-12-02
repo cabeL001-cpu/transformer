@@ -182,6 +182,10 @@ class Mytokenizer():
         # 维护两个词典，记录相邻token对出现的频率、出现在那些pretoken中
         merge_freq: dict[tuple[int, int], int] = {}
         merge_index: dict[tuple[int, int], set[bytes]] = {}# 用集合记录每个merge在那些pretoken中出现
+        # 维护一个堆，用于快速找出freq最大的pair
+        heap: list[tuple[int, bytes, bytes, int, int]] = []
+        cmp: dict[int, tuple[int, ...]] = {ID : tuple(-b for b in text) + (1,) for ID, text in self.vocab.items()}
+
         # 初始化3个字典
         for pretoken, times in pretokens_freq.items():
             words_split[pretoken] = [ self.reverse_vocab[bytes([i])] for i in list(pretoken)]
@@ -196,16 +200,48 @@ class Mytokenizer():
                     merge_freq[merge] = counts * times # 频率
                     merge_index[merge] = {pretoken} # 位置
 
+        # 初始化堆
+        for (id1, id2), freq in merge_freq.items():
+            heap.append((-freq, cmp[id1], cmp[id2], id1, id2))
+        heapq.heapify(heap)
 
         while(merge_freq and len(self.vocab) < self.max_vocab_size):
             # 一个 train step
 
+            # 堆中废弃元素太多时，就重建堆
+            if len(heap) > 4 * len(merge_freq):
+                heap = []
+                for (id1, id2), freq in merge_freq.items():
+                    heap.append((-freq, cmp[id1], cmp[id2], id1, id2))
+                heapq.heapify(heap)
+
             # 找到出现频率最大的merge
-            merge_ID = max(merge_freq, key=lambda pair:(merge_freq[pair], self.vocab[pair[0]], self.vocab[pair[1]]))
+            flag = 0
+            while(heap):
+                freq, _, _, id1, id2 = heapq.heappop(heap)
+                freq = - freq
+                if merge_freq.get((id1, id2)) == freq:
+                    flag = 1
+                    break
+                # 若不是，说明这个merge已被改动，在选下一条
+
+            if flag == 0:
+                break
+            merge_ID = (id1, id2)
             new_ID = len(self.vocab)
-            target_merge: tuple[bytes, bytes] = (self.vocab[merge_ID[0]], self.vocab[merge_ID[1]])
+            target_merge: tuple[bytes, bytes] = (self.vocab[id1], self.vocab[id2])
+
+            # 写入词表与合并规则
+
+            new_merge = target_merge[0] + target_merge[1]
+            self.vocab[new_ID] = new_merge
+            self.reverse_vocab[new_merge] = new_ID
+            self.merge_rules.append(target_merge)
+            self.merge_rules_rank[merge_ID] = (len(self.merge_rules)-1, new_ID)
+            cmp[new_ID] =  tuple(-b for b in new_merge) + (1,)
 
             # 做合并，维护words_split，merge_freq，merge_index
+            touch = set()# 记录freq变动过的merge
             for pretoken in tuple(merge_index[merge_ID]):# 必须用tuple(merge_index)创造新对象，否则在遍历merge_index的同时修改它会报错
                 old_split = words_split[pretoken]
                 new_split: list[int] = []
@@ -236,11 +272,14 @@ class Mytokenizer():
                     if merge in old_freq:
                         if merge in new_freq:
                         # 组合在新旧分词中均出现
-                            merge_freq[merge] += (new_freq[merge] - old_freq[merge]) * times
+                            if new_freq[merge] != old_freq[merge]:
+                                merge_freq[merge] += (new_freq[merge] - old_freq[merge]) * times
+                                touch.add(merge)
                         else:
                         # 组合仅在旧分词出现
                             merge_freq[merge] += - old_freq[merge] * times
                             merge_index[merge].remove(pretoken)
+                            touch.add(merge)
                     else:
                     # 组合仅在新分词中出现
                         if merge in merge_freq:
@@ -249,22 +288,24 @@ class Mytokenizer():
                         else:
                             merge_freq[merge] = new_freq[merge] * times
                             merge_index[merge] = {pretoken}
+                        touch.add(merge)
 
+
+                    # 一旦merge的频率归0，说明：
+                    # 1.它是老merge
+                    # 2.老merge一旦清零，永远不会再出现，故可以删掉它
+                    # 3.必须删掉它，否则freq = 0会被放到堆顶，成为freq最大的merge，导致出错！
                     if(merge_freq[merge] == 0):
                         del merge_freq[merge]
                         del merge_index[merge]
+                        touch.discard(merge)
+
                 # 跟新words_split
                 words_split[pretoken] = new_split
 
-
-            # 写入词表与合并规则
-
-            new_merge = target_merge[0] + target_merge[1]
-            self.vocab[new_ID] = new_merge
-            self.reverse_vocab[new_merge] = new_ID
-            self.merge_rules.append(target_merge)
-            self.merge_rules_rank[merge_ID] = (len(self.merge_rules)-1, new_ID)
-
+            for merge in touch:
+                if merge in merge_freq:
+                    heapq.heappush(heap, (-merge_freq[merge], cmp[merge[0]], cmp[merge[1]], merge[0], merge[1]))
             # 一个 train step 结束
 
 
