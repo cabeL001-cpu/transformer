@@ -169,11 +169,22 @@ def attention(query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, mask:
 
 class MHA(torch.nn.Module):
     def __init__(self, d_model: int, num_heads: int, rope: ROPE, device=None, dtype=None):
+        """
+        多头注意力
+        输入：
+        d_model: int, 模型的维度
+        num_heads:int, 头的数目
+        rope: ROPE, 位置编码对象
+        device=None,
+        dtype=None
+
+        """
         super().__init__()
         assert d_model % num_heads == 0
         self.d_model = d_model
         self.num_heads = num_heads
         self.d_k = d_model // num_heads
+        assert d_k % 2 == 0
         # 用传入的ROPE对象，避免重复构造相同的ROPE
         self.rope = rope
         # 用大的投影矩阵代替W_Q, W_K, W_K
@@ -181,6 +192,13 @@ class MHA(torch.nn.Module):
         self.W_O = Linear(d_model, d_model, device, dtype)
 
     def forward(self, x: torch.Tensor):
+        """
+        输入：
+        x, [..., d_model]
+        构造出的Q,K,V：[..., d_model / num_heads]
+        输出：
+        [..., d_model]
+        """
         seq_len = x.shape[-2]
 
         # 切开投影得到大的O,K,V
