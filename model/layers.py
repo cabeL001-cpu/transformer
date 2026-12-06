@@ -123,8 +123,8 @@ class ROPE(torch.nn.Module):
         """
         # 按positions给出的token顺序从系数表中找出对应的正余弦系数
         # positions 最后一维正常情况下应该是[0,1,2,...,seq_len-1]
-        sin = torch.index_select(self.sin, dim=0, token_positions.reshape(-1).to(device = self.sin.device, dtype = torch.long)).reshape(token_positions.shape + (self.d_k //2, ))
-        cos = torch.index_select(self.cos, dim=0, token_positions.reshape(-1).to(device = self.sin.device, dtype = torch.long)).reshape(token_positions.shape + (self.d_k //2, ))
+        sin = torch.index_select(self.sin, dim=0, index=token_positions.reshape(-1).to(device = self.sin.device, dtype = torch.long)).reshape(token_positions.shape + (self.d_k //2, ))
+        cos = torch.index_select(self.cos, dim=0, index=token_positions.reshape(-1).to(device = self.sin.device, dtype = torch.long)).reshape(token_positions.shape + (self.d_k //2, ))
         # 提取出x的奇/偶位置特征
         even = x[..., 0::2].to(device = self.sin.device, dtype = torch.float32)
         odd = x[..., 1::2].to(device = self.sin.device, dtype = torch.float32)
@@ -148,22 +148,26 @@ def softmax(x: torch.Tensor, dim: int, t: int=1) -> torch.Tensor:
 
     return result
 
-def attention(query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
+def attention(query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, mask: torch.Tensor = None) -> torch.Tensor:
     """
     计算缩放点积注意力
     输入：
     Q,(batch_size, ..., seq_len, d_k)
     K,(batch_size, ..., seq_len, d_k)
     V,(batch_size, ..., seq_len, d_v)
-    mask,(batch_size, ..., seq_len, seq_len)
+    mask,(batch_size, ..., seq_len, seq_len) = None
     输出：
     注意力矩阵(batch_size, ..., seq_len, d_v)
+
+    Attention(Q,K,V ) = softmax(Q@K.T / d_k + mask) @ V
     """
     d_k = query.shape[-1]
 
-    product = torch.matmul(query, key.transpose(-1,-2)) / torch.sqrt(d_k)
-    mask = torch.where(mask, 0, -torch.inf)
-    scale = softmax(product + mask, dim = -1)
+    product = torch.matmul(query, key.transpose(-1,-2)) / math.sqrt(d_k)
+    if mask is not None:
+        product = torch.where(mask, product, -torch.inf)
+
+    scale = softmax(product, dim = -1)
     result = torch.matmul(scale, value)
     return result
 
@@ -172,19 +176,20 @@ class MHA(torch.nn.Module):
         """
         多头注意力
         输入：
-        d_model: int, 模型的维度
+        d_model: int, 输入维度
         num_heads:int, 头的数目
         rope: ROPE, 位置编码对象
         device=None,
         dtype=None
 
+        MultiHeadSelfAttention(x) = WO MultiHead(WQx,WKx,WV x)
         """
         super().__init__()
         assert d_model % num_heads == 0
         self.d_model = d_model
         self.num_heads = num_heads
         self.d_k = d_model // num_heads
-        assert d_k % 2 == 0
+        assert self.d_k % 2 == 0
         # 用传入的ROPE对象，避免重复构造相同的ROPE
         self.rope = rope
         # 用大的投影矩阵代替W_Q, W_K, W_K
