@@ -65,6 +65,28 @@ class RMSNorm(torch.nn.Module):
         # 返回结果时使用原始数据类型
         return result.to(in_dtype)
 
+class SiLU(torch.nn.Module):
+    def __init__(self, d_model, d_ff, device=None, dtype=None):
+        """
+        输入：d_model, d_ff, device, dtype
+        self.up:linear[d_model, d_ff]
+        self.down:linear[d_ff, d_model]
+        """
+        super().__init__()
+        self.up = Linear(in_features = d_model, out_features = d_ff, device = device, dtype = dtype)
+        self.down = Linear(in_features = d_ff, out_features = d_model, device = device, dtype = dtype)
+
+    def forward(self, x: torch.Tensor)-> torch.Tensor:
+        """
+        输入x:[batch_size, sequence_length, d_model]
+        输出同形状张量
+        SiLU(x) = x / (1 + e^-x)
+        FFN_SiLU(x) = W2@SiLU(W1@x).
+        """
+        ups = self.up(x)
+        activations = ups * torch.sigmoid(ups)
+        results = self.down(activations)
+        return results
 
 class SwiGLU(torch.nn.Module):
     def __init__(self, d_model, d_ff, device=None, dtype=None):
@@ -178,7 +200,7 @@ class MHA(torch.nn.Module):
         输入：
         d_model: int, 输入维度
         num_heads:int, 头的数目
-        rope: ROPE, 位置编码对象
+        rope: ROPE, 位置编码对象, 若为None，则不使用位置编码
         device=None,
         dtype=None
 
@@ -190,8 +212,12 @@ class MHA(torch.nn.Module):
         self.num_heads = num_heads
         self.d_k = d_model // num_heads
         assert self.d_k % 2 == 0
-        # 用传入的ROPE对象，避免重复构造相同的ROPE
-        self.rope = rope
+        if rope is not None:
+            # 用传入的ROPE对象，避免重复构造相同的ROPE
+            self.rope = rope
+        else:
+            # 直接返回不变的Q/K，相当于无位置编码
+            self.rope = lambda t1, t2 : t1
         # 用大的投影矩阵代替W_Q, W_K, W_K
         self.project = Linear(d_model, 3*d_model, device, dtype)
         self.W_O = Linear(d_model, d_model, device, dtype)
