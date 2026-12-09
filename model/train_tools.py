@@ -54,13 +54,13 @@ def save_checkpoint(model, optimizer, iteration, out, rng = None) -> None:
 
     torch.save(obj, out)
 
-def load_checkpoint(src, model, optimizer, rng = None) -> int:
+def load_checkpoint(src, model, optimizer = None, rng = None) -> int:
     """
     加载保存的模型与优化器状态;
     输入
     src: str | os.PathLike | typing.BinaryIO | typing.IO[bytes]
     model: torch.nn.Module
-    optimizer: torch.optim.Optimizer
+    optimizer = None: torch.optim.Optimizer
     rng = None, 随机数生成器对象，
     返回
     int, 检查点对应的迭代次数
@@ -71,7 +71,8 @@ def load_checkpoint(src, model, optimizer, rng = None) -> int:
     obj = torch.load(src, map_location='cpu', weights_only = False)
     # 模型/优化器的load_state_dict将参数加载至模型device
     model.load_state_dict(obj['model_state'])
-    optimizer.load_state_dict(obj['optimizer_state'])
+    if optimizer is not None:
+        optimizer.load_state_dict(obj['optimizer_state'])
     if "rng" in obj and rng is not None:
         rng.bit_generator.state = obj['rng']
     return obj['iteration']

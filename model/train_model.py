@@ -9,8 +9,10 @@ import optimizer
 from optimizer import SGD, AdamW
 from pathlib import Path
 from loss import cross_entropy
+from inference import eval_model
 
 def train_model(train_data_path: Path,
+                valid_data_path: Path,
                 save_dir: Path,
                 model_configs: dict,
                 optimizer_configs: dict,
@@ -25,6 +27,7 @@ def train_model(train_data_path: Path,
     训练LM
     输入
     train_data_path: Path, 训练数据路径，已经被分词的token id 序列组成的npy文件
+    valid_data_path: Path, 验证集路径，已经被分词的token id 序列组成的npy文件
     save_dir: Path, 模型检查点保存路径
     model_configs: dict, 包含构造LM的各参数的字典，必须包含下述参数，参数名即键名
                         vocab_size: int,
@@ -53,6 +56,7 @@ def train_model(train_data_path: Path,
                         max_iteration: int,
                         batch_size: int,
                         context_length: int,
+                        valid_starts: list[int],
     device = None, 模型与优化器所处的设备
     dtype = None, 模型的参数精度
     check_point: Path = None, 如有，从该路径加载模型进行训练
@@ -118,6 +122,7 @@ def train_model(train_data_path: Path,
     batch_size = train_configs['batch_size']
     context_length = train_configs['context_length']
     max_iteration = train_configs['max_iteration']
+    starts = train_configs['valid_starts']
 
     max_norm = optimizer_configs.get('max_norm', None)
     grad_eps = optimizer_configs.get('grad_eps', None)
@@ -136,6 +141,7 @@ def train_model(train_data_path: Path,
         assert optimizer_choice == 'Adam'
         lr_schedule = optimizer.learning_rate_schedule
 
+    min_loss = 100
     print(f"{time.time()}: 开始训练...")
     while iteration < max_iteration:
         # 得到数据与标签
@@ -166,10 +172,14 @@ def train_model(train_data_path: Path,
         print(f"{time.time()}: iteration: {iteration}, loss: {loss}")
         iteration += 1
 
-        if iteration % 100 == 0:
-            save_path = save_dir / (str(iteration) + ".pt")
-            train_tools.save_checkpoint(MyModel, MyOptimizer, iteration, save_path, rng)
-            print(f"{time.time()}: 检查点保存 {save_path}")
+        if iteration % 500 == 0:
+            valid_loss = eval_model(MyModel, valid_data_path, context_length, starts)
+            print(f"{time.time()}: 训练集loss {valid_loss}")
+            if valid_loss < min_loss:
+                min_loss = valid_loss
+                save_path = save_dir / "best.pt"
+                train_tools.save_checkpoint(MyModel, MyOptimizer, iteration, save_path, rng)
+                print(f"{time.time()}: 检查点保存 {save_path}")
 
 
     save_path = save_dir / "last.pt"
@@ -182,6 +192,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--train_data", type=Path,
                         help="训练数据路径，必须为npy文件")
+    parser.add_argument("--valid_data", type=Path,
+                        help="验证数据路径，必须为npy文件")
     parser.add_argument("--save_dir", type=Path,
                         help="检查点保存路径，必须为空目录")
     parser.add_argument("--configs", type=Path,
@@ -209,6 +221,7 @@ def main():
     }
 
     train_model(train_data_path = args.train_data,
+                valid_data_path = args.valid_data,
                 save_dir = args.save_dir,
                 model_configs = configs['model_configs'],
                 optimizer_configs = configs['optimizer_configs'],

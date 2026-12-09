@@ -126,6 +126,7 @@ class ROPE(torch.nn.Module):
         super().__init__()
 
         self.d_k = d_k
+        self.max_seq_len = max_seq_len
         exponent = torch.arange(0, d_k, 2, device=device, dtype=torch.float32) / d_k
         angle = torch.arange(max_seq_len, dtype=torch.float32, device=device).reshape(-1, 1) @ (1.0 / torch.pow(theta, exponent)).reshape(1, -1)
         # 预先准备好需要的系数
