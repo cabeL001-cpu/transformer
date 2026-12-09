@@ -1,0 +1,7 @@
+{
+    "PAT" : "'(?:[sdmt]|ll|ve|re)| ?\\p{L}+| ?\\p{N}+| ?[^\\s\\p{L}\\p{N}]+|\\s+(?!\\S)|\\s+",
+    "max_vocab_size" : 10000,
+    "special_tokens" : ["<|endoftext|>"],
+    "vocab_path" : "model/tokenizer/runs/TinyStories/vocab.csv",
+    "merge_rules_path" : "model/tokenizer/runs/TinyStories/merge_rules.txt"
+}
