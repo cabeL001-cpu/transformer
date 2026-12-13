@@ -13,31 +13,31 @@
 ```
 ..
 |
-|- model/ 模型的整体结构
-|    |- tokenizer/ 分词器部分
-|    |	     |- tokenizer.py 正式实现的Tokenizer类
-|    |       |- naive_tokenizer.py 未经优化的分词器简单实现
-|    |       |- runs/ 分词器训练结果
-|    |       |- configs/ 提供给加载器的分词器配置
-|    |- layers.py 模型的各种层，linear，embedding，RMSnorm，SWiGLU，SiLU，ROPE
-|    |- transformer.py 组合各层为transformer与完整模型
-|    |- loss.py 实现交叉熵损失函数
-|    |- optimizer.py 实现SGD与Adam优化器
-|    |- train_tools.py 实现数据加载器，检查点加载与保存
-|    |- train_model.py 实现训练主函数，训练入口
-|    |- inference.py 实现模型的推理与评估函数
-|    |- generate.py 实现模型生成文本的主函数，推理入口
-|- configs/ 不同实验下模型的参数，结构，训练和推理配置
-|- experiments/ 相关实验结果
-|    |- scripts/ 数据处理与绘图脚本
-|    |- data     处理后的数据
-|    |- figs     数据图
-|- model_runs/ 正式训练、
-|    |- logs/ 训练日志
-|- dataset/ 数据集
-|    |- README.md 数据集的来源与哈希值
-|- requirements.txt 环境配置
-|- README.md 本文件
+|- model/                             #模型的整体结构
+|    |- tokenizer/                    #分词器部分
+|    |	     |- tokenizer.py          #正式实现的Tokenizer类
+|    |       |- naive_tokenizer.py    #未经优化的分词器简单实现
+|    |       |- runs/                 #分词器训练结果
+|    |       |- configs/              #提供给加载器的分词器配置
+|    |- layers.py                     #模型的各种层，linear，embedding，RMSnorm，SWiGLU，SiLU，ROPE
+|    |- transformer.py                #组合各层为transformer与完整模型
+|    |- loss.py                       #实现交叉熵损失函数
+|    |- optimizer.py                  #实现SGD与Adam优化器
+|    |- train_tools.py                #实现数据加载器，检查点加载与保存
+|    |- train_model.py                #实现训练主函数，训练入口
+|    |- inference.py                  #实现模型的推理与评估函数
+|    |- generate.py                   #实现模型生成文本的主函数，推理入口
+|- configs/                           #不同实验下模型的参数，结构，训练和推理配置
+|- experiments/                       #相关实验结果
+|    |- scripts/                      #数据处理与绘图脚本
+|    |- data                          #处理后的数据
+|    |- figs                          #数据图
+|- model_runs/                        #正式训练、
+|    |- logs/                         #训练日志
+|- dataset/                           #数据集
+|    |- README.md                     #数据集的来源与哈希值
+|- requirements.txt                   #环境配置
+|- README.md                          #本文件
 ```
 
 ## 快速开始
