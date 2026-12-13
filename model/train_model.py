@@ -174,7 +174,7 @@ def train_model(train_data_path: Path,
 
         if iteration % 500 == 0:
             valid_loss = eval_model(MyModel, valid_data_path, context_length, starts)
-            print(f"{time.time()}: 训练集loss {valid_loss}")
+            print(f"{time.time()}: 验证集loss {valid_loss}")
             if valid_loss < min_loss:
                 min_loss = valid_loss
                 save_path = save_dir / "best.pt"
