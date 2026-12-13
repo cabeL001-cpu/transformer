@@ -1,0 +1,182 @@
+% !TeX program = xelatex
+\documentclass[aspectratio=169,11pt]{ctexbeamer}
+\usetheme{default}
+\definecolor{LabBlue}{RGB}{40,48,150}
+\definecolor{LabDark}{RGB}{29,36,117}
+\setbeamercolor{normal text}{fg=black!90,bg=white}
+\setbeamercolor{structure}{fg=LabBlue}
+\setbeamercolor{frametitle}{fg=LabBlue,bg=white}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamercolor{title}{fg=white,bg=LabBlue}
+\setbeamercolor{footline}{fg=white,bg=LabDark}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{\color{LabBlue!65}\rule{\paperwidth}{0.5mm}}
+\setbeamertemplate{footline}{\begin{beamercolorbox}[wd=\paperwidth,ht=2.7ex,dp=0.8ex,rightskip=4mm]{footline}\hfill\insertframenumber\ / \inserttotalframenumber\end{beamercolorbox}}
+\setbeamertemplate{itemize item}{\color{LabBlue}\small\textbullet}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamercolor{block title}{fg=LabBlue,bg=white}
+\setbeamercolor{block body}{fg=black!90,bg=white}
+\setbeamersize{text margin left=8mm,text margin right=8mm}
+\usepackage{tikz}
+\usepackage{graphicx,listings,amsmath}
+\lstset{language=Python,basicstyle=\ttfamily\scriptsize,keywordstyle=\color{LabBlue}\bfseries,frame=single,rulecolor=\color{LabBlue!30},breaklines=true,showstringspaces=false}
+\title{LLM Lab 2026年12月}
+\date{2026年12月}
+% 将图片放入 figs/；没有图片时自动显示占位框。
+\newcommand{\plotplaceholder}[2]{\begin{center}\IfFileExists{#1}{\includegraphics[width=.94\linewidth,height=.49\textheight,keepaspectratio]{#1}}{\fbox{\parbox[c][.45\textheight][c]{.89\linewidth}{\centering\color{LabBlue}#2}}}\end{center}}
+\newcommand{\lossframe}[2]{\begin{frame}{#1}\plotplaceholder{figs/#2.pdf}{#1：val-loss + train-loss 曲线}\begin{itemize}\item #1：实验结果与分析\end{itemize}\end{frame}}
+\begin{document}
+\begin{frame}[t]
+\vspace*{18mm}
+\begin{center}
+\begin{tikzpicture}
+\node[fill=LabBlue,rounded corners=2mm,text=white,minimum width=.99\textwidth,minimum height=19mm,font=\LARGE\bfseries]{LLM Lab};
+\end{tikzpicture}
+
+\vspace{6mm}
+{\large\color{LabDark}2026 年 12 月}
+\end{center}
+\end{frame}
+\begin{frame}[t]
+\vspace*{25mm}
+\hspace*{3mm}\begin{minipage}{.9\textwidth}
+\large\bfseries
+\begin{itemize}\setlength{\itemsep}{2mm}
+\item 01\quad 代码实现
+\item 02\quad 实验
+\item 03\quad 目前的问题
+\end{itemize}
+\end{minipage}
+\end{frame}
+\section{代码实现}
+\subsection{Tokenizer：多进程优化}
+\begin{frame}[fragile]{Tokenizer 优化：Multiprocessing}
+\begin{columns}[T,onlytextwidth]
+\column{.55\textwidth}
+\begin{lstlisting}
+# chunk_and_count (abridged)
+def _init():
+    # 每个worker初始化
+    ...
+def _work():
+    # 统计pretoken频率
+    ...
+def main():
+    ctx = mp.get_context(
+        "spawn" if os.name == "nt" else "fork")
+    ...
+    with ctx.Pool(4, _init, args) as pool:
+        for part in pool.imap_unordered(
+                _work, args):
+            total.update(part)
+\end{lstlisting}
+\column{.43\textwidth}
+\begin{itemize}\small
+\item 分词器训练需要统计文件中pretoken的频率，这个过程可以并行化
+\item 使用Multiprocessing库：
+\begin{enumerate}
+\item 将训练文本按eof切块，每个worker一块
+\item 发射若干worker并行统计频率
+\item 收回每个worker返回的结果，合并
+\end{enumerate}
+
+\end{itemize}
+\end{columns}
+
+\end{frame}
+\subsection{Tokenizer：堆优化}
+\begin{frame}[fragile]{Tokenizer 优化：堆优化}
+
+\begin{itemize}
+\item 训练时每轮要选出出现频率最高的token对，分词时要选出优先级最高的token对，适合用堆优化
+\item 算法：（以训练过程为例）
+    \begin{enumerate}
+    \item 维护一个\{toekn对 : 频率\}的字典
+    \item 将所有token对及其频率入堆
+    \item 按频率从大到小依次出堆，比较从堆中取出的频率与字典中的频率
+        \begin{itemize}
+        \item 若不等，丢弃该token对，取下一个
+        \item 若相等，该token对就是要合并的
+        \end{itemize}
+    \item 合并token对，维护字典，将频率变化的token对入堆，回到3，直到堆为空/训练步数到达上限
+    \end{enumerate}
+\end{itemize}
+
+\end{frame}
+\subsection{其他组件}
+\begin{frame}{其他}
+\begin{itemize}
+\item \texttt{layers.py}：Linear、Embedding、RMSNorm、SiLU、SwiGLU、RoPE 等基础组件。
+\item \texttt{transformer.py}：组合各层，构建 Transformer 与完整语言模型。
+\item \texttt{loss.py}：交叉熵损失；\texttt{optimizer.py}：SGD 与 Adam。
+\item \texttt{train\_tools.py} / \texttt{train\_model.py}：数据加载、检查点与训练流程。
+\item \texttt{inference.py} / \texttt{generate.py}：模型评估与自回归文本生成。
+\end{itemize}
+\end{frame}
+\section{实验}
+\begin{frame}{学习率}
+\plotplaceholder{experiments/figs/learning_rate.png}{学习率：val-loss + train-loss 曲线}
+\begin{itemize}\small
+\item $\alpha_{\max}=0.003/0.005$（基线）$/0.0075$，余弦退火至 $0.2\alpha_{\max}$。
+\item 学习率大时更新步长与梯度噪声更大，易在最优点附近震荡；学习率小时步长小、收敛平稳但前期慢
+\end{itemize}
+\end{frame}
+\begin{frame}{归一化}
+\plotplaceholder{experiments/figs/normalization.png}{归一化：val-loss + train-loss 曲线}
+\begin{itemize}\small
+\item pre-norm（基线）/ post-norm / 无归一化
+\item 无归一化时梯度持续放大，最终梯度爆炸、参数溢出，降低学习率也难以拉回来；
+\item pre-norm 组的残差没有经过归一化，梯度回传更稳定，优于 post-norm。
+\end{itemize}
+\end{frame}
+\begin{frame}{位置编码}
+\plotplaceholder{experiments/figs/position_encoding.png}{位置编码：val-loss + train-loss 曲线}
+\begin{itemize}\small
+\item 无位置编码仍能收敛，但整条曲线始终高于基线；
+\item 这说明自注意力本身对序列顺序不敏感，但少了顺序信息的模型拟合效果不好
+\end{itemize}
+\end{frame}
+\begin{frame}{线性层}
+\plotplaceholder{experiments/figs/linear.png}{线性层（FFN）：val-loss + train-loss 曲线}
+\begin{itemize}\small
+\item SwiGLU（基线，$d_{ff}=1344$）/ SiLU（$d_{ff}=2048$）
+\item 两条曲线高度接近，SwiGLU 微弱领先。
+\item SwiGLU 的门控网络表达能力略强于 SiLU；
+\item 但本任务模型与数据规模较小、二者容量接近，差距有限
+\end{itemize}
+\end{frame}
+\begin{frame}{模型的输出}
+
+\textbf{Input：He was an old man who fished alone.}
+
+(\textbf{baseline: })
+
+He was looking for a friend.
+The old man said, "I'm sorry, little one. I just wanted to play. I did not know what to do."
+The old man was very surprised. He did not know that the little one was hiding in the big tree. He said, "I'm sorry, little one. I didn't know the old man was hiding. I was just having fun."
+The old man smiled and said, "It's okay. I forgive you. But you have to be careful. You have to say sorry and share your toys."
+The little one smiled and said, "Thank you, old man. You are a good friend."
+The old man smiled and said, "You're welcome. I'm glad you like it."
+The little one said, "You're welcome. I'm happy to have you like to have to give me your friends, and I can't make sure you'll be more. But you'll have to be careful. I know that I was scared of the little one who is very brave and sad. You should have been trying to be kind and you are not the old man was just curious and wanted to give up.
+\end{frame}
+\begin{frame}{模型的输出}
+\vspace{3mm}
+
+\textbf{Input：He was an old man who fished alone.}
+
+(\textbf{No ROPE:})
+
+He was so happy and he said, "I'm sorry I'm sorry I was so happy you." The man smiled and said, "That's okay. I'm glad you have a new friend."
+The man smiled and said, "It's okay. I forgive you, my little girl. You're a good brother. But you should have been very kind and kind. You should be kind and gentle with others. You should be kind and kind to others. You should have listened to me and respect each other's feelings.
+
+\end{frame}
+\section{目前的问题}
+\begin{frame}{目前的问题}
+\begin{block}{OWT（OpenWebText）训练}
+\begin{itemize}
+\item 在 OWT 上训练效果不佳，loss 下降缓慢。
+\item 无法正常生成文本
+\end{itemize}
+\end{block}
+\end{frame}
+\end{document}
