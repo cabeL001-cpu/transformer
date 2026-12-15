@@ -199,7 +199,7 @@ class Tokenizer():
         pretokens_freq: dict[bytes, int] = {pretoken.encode("utf-8") : freq for pretoken, freq in sum_freq.items()}
         # 维护一个字典，记录当前的分词状态
         words_split: dict[bytes, list[int]] = {}
-        # 维护两个词典，记录相邻token对出现的频率、出现在那些pretoken中
+        # 维护两个子典，记录相邻token对出现的频率、出现在哪些pretoken中
         merge_freq: dict[tuple[int, int], int] = {}
         merge_index: dict[tuple[int, int], set[bytes]] = {}# 用集合记录每个merge在那些pretoken中出现
         # 维护一个堆，用于快速找出freq最大的pair
