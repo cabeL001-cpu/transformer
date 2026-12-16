@@ -1,0 +1,11 @@
+run,phase,step,seconds,tokens_per_second,peak_mib,source
+short_b1,train_short_sweep,120,13.82956600189209,1110.663920899508,,experiments/data/batch/runs.json
+short_b128,train_short_sweep,120,22.85979962348938,86006.0032188459,,experiments/data/batch/runs.json
+short_b138,train_short_sweep,120,24.495702981948853,86532.72786504698,,experiments/data/batch/runs.json
+short_b16,train_short_sweep,120,13.794066190719604,17816.356439216077,,experiments/data/batch/runs.json
+short_b64,train_short_sweep,120,15.878818988800049,61908.886340563266,,experiments/data/batch/runs.json
+short_probe136,train_short_sweep,3,0.6504008769989014,80295.09468218047,,experiments/data/batch/runs.json
+short_probe138,train_short_sweep,3,0.648956298828125,81657.2704443922,,experiments/data/batch/runs.json
+short_probe139,train_short_sweep,1,0.23018383979797363,77294.73978544965,,experiments/data/batch/runs.json
+short_probe140,train_short_sweep,1,0.23340392112731934,76776.77355825069,,experiments/data/batch/runs.json
+short_probe144,train_short_sweep,1,0.43868255615234375,42016.71514287205,,experiments/data/batch/runs.json

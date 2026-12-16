@@ -1,0 +1,12 @@
+run,phase,step,seconds,tokens_per_second,peak_mib,source
+baseline,train,5000,503.196216,81399.65827992684,,model_runs/logs/lr/baseline.log
+lr_003,train,5000,517.814576,79101.67435950197,,model_runs/logs/lr/lr_003.log
+lr_0075,train,5000,524.266509,78128.2026025281,,model_runs/logs/lr/lr_0075.log
+short_lr0.01,train_short_sweep,120,15.27424931526184,64359.300395716244,,experiments/data/lr/runs.json
+short_lr0.03,train_short_sweep,120,15.16031551361084,64842.97764894356,,experiments/data/lr/runs.json
+short_lr0.1,train_short_sweep,120,14.21957015991211,69132.89142673186,,experiments/data/lr/runs.json
+short_lr0.3,train_short_sweep,120,15.08684754371643,65158.741556278896,,experiments/data/lr/runs.json
+short_lr1.0,train_short_sweep,120,15.903897762298584,61811.26254032971,,experiments/data/lr/runs.json
+short_lr10.0,train_short_sweep,24,2.9489455223083496,66670.61107527715,,experiments/data/lr/runs.json
+short_lr100.0,train_short_sweep,5,0.5106229782104492,80215.73988610959,,experiments/data/lr/runs.json
+short_b64,train_short_sweep,120,15.878818988800049,61908.886340563266,,experiments/data/batch/runs.json

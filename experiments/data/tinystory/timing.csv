@@ -1,0 +1,5 @@
+run,phase,step,seconds,tokens_per_second,peak_mib,source
+test_run,train,200,220.342968,7435.68089871336,,model_runs/logs/tinystory/test_run.log
+tiny_final,train,40000,4645.42124,70538.274804628,,model_runs/logs/tinystory/tiny_final.log
+tinystory_bpe,bpe_peak_rss,,,,259.74609375,experiments/data/tinystory/runs.json
+tinystory_bpe,bpe_peak_pss,,,,122.9521484375,experiments/data/tinystory/runs.json

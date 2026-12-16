@@ -1,0 +1,51 @@
+{
+  "model_configs": {
+    "vocab_size": 10000,
+    "max_context_length": 256,
+    "num_layers": 4,
+    "d_model": 512,
+    "num_heads": 16,
+    "d_ff": 1344,
+    "eps": 1e-08,
+    "theta": 10000.0,
+    "rope": true,
+    "norm_mode": "no",
+    "ffn": "swiglu"
+  },
+  "optimizer_configs": {
+    "alpha": 0.0005,
+    "beta1": 0.99,
+    "beta2": 0.999,
+    "eps": 1e-08,
+    "lamda": 0.1,
+    "alpha_max": 0.0005,
+    "alpha_min": 0.0001,
+    "T_w": 20,
+    "T_c": 120,
+    "max_norm": 20,
+    "grad_eps": 1e-06
+  },
+  "train_configs": {
+    "batch_size": 64,
+    "context_length": 128,
+    "max_iteration": 120,
+    "valid_starts": [
+      1776286,
+      157073,
+      1358622,
+      1591796,
+      3079510,
+      4247274,
+      2632914,
+      5013737,
+      4872015,
+      3397523,
+      3027384,
+      3517432,
+      4827643,
+      4809632,
+      5053425,
+      4828125
+    ]
+  }
+}

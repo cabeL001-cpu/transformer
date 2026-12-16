@@ -1,0 +1,3 @@
+run,phase,step,seconds,tokens_per_second,peak_mib,source
+silu,train,5000,514.797482,79565.26869713774,,model_runs/logs/ffn/silu.log
+baseline,train,5000,503.196216,81399.65827992684,,model_runs/logs/lr/baseline.log

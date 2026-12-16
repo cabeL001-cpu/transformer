@@ -1,3 +1,4 @@
+import argparse
 import numpy as np
 import os
 from tokenizer.tokenizer import Tokenizer, find_chunk_boundaries
@@ -82,55 +83,50 @@ def chunk_and_encode(   text_path: Path, write_dir: Path,
     IDs.flush()
     del IDs
 
+
 def main():
-    # root -   dataset/
-    #      -   model/ - tokenizer/
-    #             |          |
-    #             |         runs/
-    #             |          | - Owt/
-    #             |          | - TinyStories/
-    #         data_processed.py(this file)
+    model_dir = Path(__file__).resolve().parent
+    parser = argparse.ArgumentParser()
+    # Read each vocabulary and write its tokenized splits under the same run directory.
+    parser.add_argument("--runs-dir", type=Path, default=model_dir / "tokenizer/runs")
+    runs_dir = parser.parse_args().runs_dir
+    dataset_dir = model_dir.parent / "datasets"
+    datasets = [
+        ("TinyStories", 10000, [("train", "TinyStoriesV2-GPT4-train.txt"),
+                               ("valid", "TinyStoriesV2-GPT4-valid.txt")]),
+        ("Owt", 32000, [("train", "owt_train.txt"), ("valid", "owt_valid.txt")]),
+    ]
 
-    tokenizer_dir = Path(__file__).resolve().parents[0] / "tokenizer/runs"
-    dataset_dir = Path(__file__).resolve().parents[1] / "dataset"
+    for name, _, splits in datasets:
+        tokenizer_dir = runs_dir / name
+        for filename in ("vocab.csv", "merge_rules.txt"):
+            if not (tokenizer_dir / filename).is_file():
+                raise FileNotFoundError(tokenizer_dir / filename)
+        for split, filename in splits:
+            text_path = dataset_dir / filename
+            if not text_path.is_file():
+                raise FileNotFoundError(text_path)
+            output = tokenizer_dir / f"{split}_splits"
+            if output.exists() or output.is_symlink():
+                raise FileExistsError(f"Tokenized split already exists: {output}")
 
-    (tokenizer_dir / "TinyStories/train_splits").mkdir()
-    chunk_and_encode(   text_path = dataset_dir / "TinyStoriesV2-GPT4-train.txt", write_dir = tokenizer_dir / "TinyStories/train_splits",
-                        PAT = r"""'(?:[sdmt]|ll|ve|re)| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+""",
-                        max_vocab_size = 10000,
-                        special_tokens = ["<|endoftext|>"],
-                        vocab_path = tokenizer_dir / "TinyStories/vocab.csv",
-                        merge_rules_path = tokenizer_dir / "TinyStories/merge_rules.txt",
-                        num_chunks = 1000, num_workers = 4)
-    (tokenizer_dir / "TinyStories/valid_splits").mkdir()
-    chunk_and_encode(   text_path = dataset_dir / "TinyStoriesV2-GPT4-valid.txt", write_dir = tokenizer_dir / "TinyStories/valid_splits",
-                        PAT = r"""'(?:[sdmt]|ll|ve|re)| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+""",
-                        max_vocab_size = 10000,
-                        special_tokens = ["<|endoftext|>"],
-                        vocab_path = tokenizer_dir / "TinyStories/vocab.csv",
-                        merge_rules_path = tokenizer_dir / "TinyStories/merge_rules.txt",
-                        num_chunks = 1000, num_workers = 4)
-    (tokenizer_dir / "Owt/train_splits").mkdir()
-    chunk_and_encode(   text_path = dataset_dir / "owt_train.txt", write_dir = tokenizer_dir / "Owt/train_splits",
-                        PAT = r"""'(?:[sdmt]|ll|ve|re)| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+""",
-                        max_vocab_size = 32000,
-                        special_tokens = ["<|endoftext|>"],
-                        vocab_path = tokenizer_dir / "Owt/vocab.csv",
-                        merge_rules_path = tokenizer_dir / "Owt/merge_rules.txt",
-                        num_chunks = 1000, num_workers = 4)
-    (tokenizer_dir / "Owt/valid_splits").mkdir()
-    chunk_and_encode(   text_path = dataset_dir / "owt_valid.txt", write_dir = tokenizer_dir / "Owt/valid_splits",
-                        PAT = r"""'(?:[sdmt]|ll|ve|re)| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+""",
-                        max_vocab_size = 32000,
-                        special_tokens = ["<|endoftext|>"],
-                        vocab_path = tokenizer_dir / "Owt/vocab.csv",
-                        merge_rules_path = tokenizer_dir / "Owt/merge_rules.txt",
-                        num_chunks = 1000, num_workers = 4)
-
+    for name, vocab_size, splits in datasets:
+        tokenizer_dir = runs_dir / name
+        for split, filename in splits:
+            output = tokenizer_dir / f"{split}_splits"
+            output.mkdir()
+            chunk_and_encode(
+                text_path=dataset_dir / filename,
+                write_dir=output,
+                PAT=r"""'(?:[sdmt]|ll|ve|re)| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+""",
+                max_vocab_size=vocab_size,
+                special_tokens=["<|endoftext|>"],
+                vocab_path=tokenizer_dir / "vocab.csv",
+                merge_rules_path=tokenizer_dir / "merge_rules.txt",
+                num_chunks=1000,
+                num_workers=4,
+            )
 
 
 if __name__ == "__main__":
     main()
-
-
-

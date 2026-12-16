@@ -4,16 +4,16 @@ export TZ=Asia/Shanghai
 
 usage() {
     cat <<'HELP'
-Usage: ./train_schedule.sh [--run CONFIG]... [--resume-from CHECKPOINT]
+Usage: ./experiments/scripts/train_schedule.sh [--run CONFIG]... [--resume-from CHECKPOINT]
                            [--start-at "YYYY-MM-DD HH:MM"] [--dry-run]
 
 By default, runs tiny_final then owt_final in Asia/Shanghai time.
-Each --run names a JSON in configs/ without the .json extension.
+Each --run names a JSON in a configs/ experiment folder, without .json.
 --resume-from requires exactly one explicit --run and uses its own output directory.
 Without --start-at, the queue checks GPU availability immediately.
 GPU_ID limits selection to one physical GPU (default: any suitable GPU).
 TRAIN_SEED sets the shared training seed (default 336).
-PYTHON_BIN may override /root/miniconda3/bin/python.
+PYTHON_BIN may override the Python executable from the active environment.
 TINY_MIN_FREE_MIB and OWT_MIN_FREE_MIB override the free memory thresholds.
 GPU_MAX_UTILIZATION and GPU_POLL_SECONDS override GPU polling limits.
 TRAIN_GPU_LIMIT_MIB optionally caps PyTorch allocator memory per training process.
@@ -41,7 +41,7 @@ while (( $# )); do
             ;;
         --run)
             (( $# >= 2 )) || die '--run requires a config name.'
-            [[ "$2" =~ ^[a-zA-Z0-9][a-zA-Z0-9_-]*$ ]] || die "Invalid config name: $2"
+            [[ "$2" =~ ^[a-zA-Z0-9][a-zA-Z0-9_.-]*$ ]] || die "Invalid config name: $2"
             jobs+=("$2")
             shift 2
             ;;
@@ -57,9 +57,9 @@ while (( $# )); do
     esac
 done
 
-root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
 cd -- "$root"
-python_bin=${PYTHON_BIN:-/root/miniconda3/bin/python}
+python_bin=${PYTHON_BIN:-python}
 requested_gpu=${GPU_ID:-}
 seed=${TRAIN_SEED:-336}
 runs=$root/model_runs
@@ -78,7 +78,7 @@ if (( ${#jobs[@]} == 0 )); then
 fi
 tiny_min_free=${TINY_MIN_FREE_MIB:-14336}
 owt_min_free=${OWT_MIN_FREE_MIB:-18432}
-declare -A job_data job_valid minimum_free_mib
+declare -A job_data job_valid job_config job_log minimum_free_mib
 maximum_utilization=${GPU_MAX_UTILIZATION:-10}
 poll_seconds=${GPU_POLL_SECONDS:-30}
 memory_limit=${TRAIN_GPU_LIMIT_MIB:-}
@@ -120,6 +120,7 @@ import numpy as np
 
 base = Path("model/tokenizer/runs")
 datasets = {
+    8192: (base / "Classical", "train.npy", "valid.npy"),
     10000: (base / "TinyStories", "TinyStoriesV2-GPT4-train.npy", "TinyStoriesV2-GPT4-valid.npy"),
     32000: (base / "Owt", "owt_train.npy", "owt_valid.npy"),
 }
@@ -127,7 +128,17 @@ resume, *jobs = sys.argv[1:]
 if len(set(jobs)) != len(jobs):
     raise SystemExit("Each --run must occur once")
 for name in jobs:
-    config = json.loads((Path("configs") / f"{name}.json").read_text())
+    candidates = sorted(Path("configs").glob(f"*/{name}.json"))
+    if len(candidates) != 1:
+        raise SystemExit(f"{name}: expected one categorized configuration, found {len(candidates)}")
+    path = candidates[0]
+    config = json.loads(path.read_text())
+    example = json.loads(Path("configs/example.json").read_text())
+    if config.keys() != example.keys() or any(
+        not isinstance(config[key], dict) or config[key].keys() != section.keys()
+        for key, section in example.items()
+    ):
+        raise SystemExit(f"{path}: expected the same sections and fields as configs/example.json")
     vocab = config["model_configs"]["vocab_size"]
     folder, train_name, valid_name = datasets[vocab]
     train = folder / "train_splits" / train_name
@@ -146,13 +157,15 @@ for name in jobs:
         state = torch.load(resume, map_location="cpu", weights_only=True, mmap=True)
         if settings["max_iteration"] <= state["iteration"]:
             raise SystemExit(f"{name}: max_iteration must exceed checkpoint iteration {state['iteration']}")
-    print(name, vocab, train.resolve(), valid.resolve(), sep="\t")
+    print(name, vocab, train.resolve(), valid.resolve(), path.resolve(), path.parent.name, sep="\t")
 PY_CHECK
 ) || die 'Training queue preflight failed.'
-while IFS=$'\t' read -r name vocab data validation; do
+while IFS=$'\t' read -r name vocab data validation config group; do
     job_data[$name]=$data
     job_valid[$name]=$validation
-    if [[ "$vocab" == 10000 ]]; then
+    job_config[$name]=$config
+    job_log[$name]=$logs/$group/$name.log
+    if [[ "$vocab" != 32000 ]]; then
         minimum_free_mib[$name]=$tiny_min_free
     else
         minimum_free_mib[$name]=$owt_min_free
@@ -167,7 +180,7 @@ fi
 
 for name in "${jobs[@]}"; do
     printf '%s | train %s | valid %s | log %s | at least %s MiB free\n' \
-        "$name" "${job_data[$name]}" "${job_valid[$name]}" "$logs/$name.log" "${minimum_free_mib[$name]}"
+        "$name" "${job_data[$name]}" "${job_valid[$name]}" "${job_log[$name]}" "${minimum_free_mib[$name]}"
 done
 printf 'GPU %s | utilization <= %s%% | two checks %s s apart | FP32 | AdamW | seed %s\n' \
     "${requested_gpu:-auto}" "$maximum_utilization" "$poll_seconds" "$seed"
@@ -234,7 +247,8 @@ flock -n "$run_lock" || die "Another training queue is active in $runs"
 
 for name in "${jobs[@]}"; do
     save_dir=$runs/$name
-    log=$logs/$name.log
+    log=${job_log[$name]}
+    mkdir -p -- "$(dirname -- "$log")"
     if [[ -f "$log" && -s "$save_dir/last.pt" ]] && grep -q '训练完成$' "$log"; then
         printf '[%s] Already complete %s\n' "$(date -Is)" "$name"
         continue
@@ -251,7 +265,7 @@ for name in "${jobs[@]}"; do
         set -o noclobber
         CUDA_VISIBLE_DEVICES="$gpu_uuid" "${train_command[@]}" \
             --train_data "${job_data[$name]}" --valid_data "${job_valid[$name]}" \
-            --configs "$root/configs/$name.json" --save_dir "$save_dir" \
+            --configs "${job_config[$name]}" --save_dir "$save_dir" \
             --device cuda:0 --dtype fp32 --optimizer Adam --seed "$seed" "${resume_args[@]}" >"$log" 2>&1
     ); then
         [[ -s "$save_dir/last.pt" ]] && grep -q '训练完成$' "$log" ||

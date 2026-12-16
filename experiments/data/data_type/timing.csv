@@ -1,0 +1,16 @@
+run,phase,step,seconds,tokens_per_second,peak_mib,source
+tiny_baseline_bf16,train,5000,608.34587,67330.11929346656,,model_runs/logs/data_type/tiny_baseline_bf16.log
+tiny_baseline_fp16,train,5000,582.005134,70377.38601079604,,model_runs/logs/data_type/tiny_baseline_fp16.log
+tiny_baseline_fp32,train,5000,547.730841,74781.25554016123,,model_runs/logs/data_type/tiny_baseline_fp32.log
+tiny_baseline_fp32,train_wall,5000,549.7278215039987,74509.59983785731,3898.0,experiments/data/data_type/runs.json
+tiny_baseline_fp32,train_active,5000,543.2625391483307,79287.60897351833,,experiments/data/data_type/runs.json
+tiny_baseline_fp16,train_wall,5000,584.1768566300161,70115.75267854492,2328.0,experiments/data/data_type/runs.json
+tiny_baseline_fp16,train_active,5000,577.7171647548676,73978.52897066776,,experiments/data/data_type/runs.json
+tiny_baseline_bf16,train_wall,5000,610.6133764570113,67080.08959394896,2328.0,experiments/data/data_type/runs.json
+tiny_baseline_bf16,train_active,5000,603.2313530445099,71300.72072389498,,experiments/data/data_type/runs.json
+shared_weights_inference_fp32,prefill_batch8_128,,0.01826663699466735,56058.48522083951,139.556640625,experiments/data/data_type/runs.json
+shared_weights_inference_fp32,decode_64,,1.1835796819068491,54.073249970707906,,experiments/data/data_type/runs.json
+shared_weights_inference_fp16,prefill_batch8_128,,0.020317469956353307,50399.97608953242,73.0634765625,experiments/data/data_type/runs.json
+shared_weights_inference_fp16,decode_64,,1.3357755199540406,47.912242022673105,,experiments/data/data_type/runs.json
+shared_weights_inference_bf16,prefill_batch8_128,,0.020610652631148696,49683.04586592459,73.0634765625,experiments/data/data_type/runs.json
+shared_weights_inference_bf16,decode_64,,1.312711447943002,48.75405032864381,,experiments/data/data_type/runs.json

@@ -1,0 +1,9 @@
+run,phase,step,seconds,tokens_per_second,peak_mib,source
+no_norm,train,5000,507.14099,80766.49457527426,,model_runs/logs/norm/no_norm.log
+no_norm_lr_0005,train,5000,502.675579,81483.96644834474,,model_runs/logs/norm/no_norm_lr_0005.log
+no_norm_lr_0015,train,5000,503.287911,81384.82779137755,,model_runs/logs/norm/no_norm_lr_0015.log
+post_norm,train,5000,515.167633,79508.1005730428,,model_runs/logs/norm/post_norm.log
+baseline,train,5000,503.196216,81399.65827992684,,model_runs/logs/lr/baseline.log
+short_none0.0005,train_short_sweep,120,13.858351230621338,70934.8452525781,,experiments/data/norm/runs.json
+short_none0.003,train_short_sweep,120,14.801045417785645,66416.93017296819,,experiments/data/norm/runs.json
+short_b64,train_short_sweep,120,15.878818988800049,61908.886340563266,,experiments/data/batch/runs.json

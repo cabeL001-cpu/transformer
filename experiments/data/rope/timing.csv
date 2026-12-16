@@ -1,0 +1,3 @@
+run,phase,step,seconds,tokens_per_second,peak_mib,source
+no_rope,train,5000,406.131661,100853.99370570364,,model_runs/logs/rope/no_rope.log
+baseline,train,5000,503.196216,81399.65827992684,,model_runs/logs/lr/baseline.log

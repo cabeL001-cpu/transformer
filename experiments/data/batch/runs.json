@@ -1,0 +1,907 @@
+{
+  "runs": [
+    {
+      "run": "short_b1",
+      "dataset": "TinyStories",
+      "status": "completed",
+      "parameters": {
+        "model_configs": {
+          "vocab_size": 10000,
+          "max_context_length": 256,
+          "num_layers": 4,
+          "d_model": 512,
+          "num_heads": 16,
+          "d_ff": 1344,
+          "eps": 1e-08,
+          "theta": 10000.0,
+          "rope": true,
+          "norm_mode": "ahead",
+          "ffn": "swiglu"
+        },
+        "optimizer_configs": {
+          "alpha": 0.003,
+          "beta1": 0.99,
+          "beta2": 0.999,
+          "eps": 1e-08,
+          "lamda": 0.1,
+          "alpha_max": 0.003,
+          "alpha_min": 0.0006000000000000001,
+          "T_w": 20,
+          "T_c": 120,
+          "max_norm": 20,
+          "grad_eps": 1e-06
+        },
+        "train_configs": {
+          "batch_size": 1,
+          "context_length": 128,
+          "max_iteration": 120,
+          "valid_starts": [
+            1776286,
+            157073,
+            1358622,
+            1591796,
+            3079510,
+            4247274,
+            2632914,
+            5013737,
+            4872015,
+            3397523,
+            3027384,
+            3517432,
+            4827643,
+            4809632,
+            5053425,
+            4828125
+          ]
+        }
+      },
+      "logs": [],
+      "checkpoints": [],
+      "config": "configs/batch/short_b1.json",
+      "last_recorded_step": 120,
+      "recipe": {
+        "seed": 336,
+        "validation_seed": 337,
+        "measure_on_steps": [
+          1,
+          "every 10",
+          "last"
+        ],
+        "purpose": "short_training",
+        "remove_output_norm": false
+      }
+    },
+    {
+      "run": "short_b128",
+      "dataset": "TinyStories",
+      "status": "completed",
+      "parameters": {
+        "model_configs": {
+          "vocab_size": 10000,
+          "max_context_length": 256,
+          "num_layers": 4,
+          "d_model": 512,
+          "num_heads": 16,
+          "d_ff": 1344,
+          "eps": 1e-08,
+          "theta": 10000.0,
+          "rope": true,
+          "norm_mode": "ahead",
+          "ffn": "swiglu"
+        },
+        "optimizer_configs": {
+          "alpha": 0.003,
+          "beta1": 0.99,
+          "beta2": 0.999,
+          "eps": 1e-08,
+          "lamda": 0.1,
+          "alpha_max": 0.003,
+          "alpha_min": 0.0006000000000000001,
+          "T_w": 20,
+          "T_c": 120,
+          "max_norm": 20,
+          "grad_eps": 1e-06
+        },
+        "train_configs": {
+          "batch_size": 128,
+          "context_length": 128,
+          "max_iteration": 120,
+          "valid_starts": [
+            1776286,
+            157073,
+            1358622,
+            1591796,
+            3079510,
+            4247274,
+            2632914,
+            5013737,
+            4872015,
+            3397523,
+            3027384,
+            3517432,
+            4827643,
+            4809632,
+            5053425,
+            4828125
+          ]
+        }
+      },
+      "logs": [],
+      "checkpoints": [],
+      "config": "configs/batch/short_b128.json",
+      "last_recorded_step": 120,
+      "recipe": {
+        "seed": 336,
+        "validation_seed": 337,
+        "measure_on_steps": [
+          1,
+          "every 10",
+          "last"
+        ],
+        "purpose": "short_training",
+        "remove_output_norm": false
+      }
+    },
+    {
+      "run": "short_b138",
+      "dataset": "TinyStories",
+      "status": "completed",
+      "parameters": {
+        "model_configs": {
+          "vocab_size": 10000,
+          "max_context_length": 256,
+          "num_layers": 4,
+          "d_model": 512,
+          "num_heads": 16,
+          "d_ff": 1344,
+          "eps": 1e-08,
+          "theta": 10000.0,
+          "rope": true,
+          "norm_mode": "ahead",
+          "ffn": "swiglu"
+        },
+        "optimizer_configs": {
+          "alpha": 0.003,
+          "beta1": 0.99,
+          "beta2": 0.999,
+          "eps": 1e-08,
+          "lamda": 0.1,
+          "alpha_max": 0.003,
+          "alpha_min": 0.0006000000000000001,
+          "T_w": 20,
+          "T_c": 120,
+          "max_norm": 20,
+          "grad_eps": 1e-06
+        },
+        "train_configs": {
+          "batch_size": 138,
+          "context_length": 128,
+          "max_iteration": 120,
+          "valid_starts": [
+            1776286,
+            157073,
+            1358622,
+            1591796,
+            3079510,
+            4247274,
+            2632914,
+            5013737,
+            4872015,
+            3397523,
+            3027384,
+            3517432,
+            4827643,
+            4809632,
+            5053425,
+            4828125
+          ]
+        }
+      },
+      "logs": [],
+      "checkpoints": [],
+      "config": "configs/batch/short_b138.json",
+      "last_recorded_step": 120,
+      "recipe": {
+        "seed": 336,
+        "validation_seed": 337,
+        "measure_on_steps": [
+          1,
+          "every 10",
+          "last"
+        ],
+        "purpose": "short_training",
+        "remove_output_norm": false
+      }
+    },
+    {
+      "run": "short_b16",
+      "dataset": "TinyStories",
+      "status": "completed",
+      "parameters": {
+        "model_configs": {
+          "vocab_size": 10000,
+          "max_context_length": 256,
+          "num_layers": 4,
+          "d_model": 512,
+          "num_heads": 16,
+          "d_ff": 1344,
+          "eps": 1e-08,
+          "theta": 10000.0,
+          "rope": true,
+          "norm_mode": "ahead",
+          "ffn": "swiglu"
+        },
+        "optimizer_configs": {
+          "alpha": 0.003,
+          "beta1": 0.99,
+          "beta2": 0.999,
+          "eps": 1e-08,
+          "lamda": 0.1,
+          "alpha_max": 0.003,
+          "alpha_min": 0.0006000000000000001,
+          "T_w": 20,
+          "T_c": 120,
+          "max_norm": 20,
+          "grad_eps": 1e-06
+        },
+        "train_configs": {
+          "batch_size": 16,
+          "context_length": 128,
+          "max_iteration": 120,
+          "valid_starts": [
+            1776286,
+            157073,
+            1358622,
+            1591796,
+            3079510,
+            4247274,
+            2632914,
+            5013737,
+            4872015,
+            3397523,
+            3027384,
+            3517432,
+            4827643,
+            4809632,
+            5053425,
+            4828125
+          ]
+        }
+      },
+      "logs": [],
+      "checkpoints": [],
+      "config": "configs/batch/short_b16.json",
+      "last_recorded_step": 120,
+      "recipe": {
+        "seed": 336,
+        "validation_seed": 337,
+        "measure_on_steps": [
+          1,
+          "every 10",
+          "last"
+        ],
+        "purpose": "short_training",
+        "remove_output_norm": false
+      }
+    },
+    {
+      "run": "short_b64",
+      "dataset": "TinyStories",
+      "status": "completed",
+      "parameters": {
+        "model_configs": {
+          "vocab_size": 10000,
+          "max_context_length": 256,
+          "num_layers": 4,
+          "d_model": 512,
+          "num_heads": 16,
+          "d_ff": 1344,
+          "eps": 1e-08,
+          "theta": 10000.0,
+          "rope": true,
+          "norm_mode": "ahead",
+          "ffn": "swiglu"
+        },
+        "optimizer_configs": {
+          "alpha": 0.003,
+          "beta1": 0.99,
+          "beta2": 0.999,
+          "eps": 1e-08,
+          "lamda": 0.1,
+          "alpha_max": 0.003,
+          "alpha_min": 0.0006000000000000001,
+          "T_w": 20,
+          "T_c": 120,
+          "max_norm": 20,
+          "grad_eps": 1e-06
+        },
+        "train_configs": {
+          "batch_size": 64,
+          "context_length": 128,
+          "max_iteration": 120,
+          "valid_starts": [
+            1776286,
+            157073,
+            1358622,
+            1591796,
+            3079510,
+            4247274,
+            2632914,
+            5013737,
+            4872015,
+            3397523,
+            3027384,
+            3517432,
+            4827643,
+            4809632,
+            5053425,
+            4828125
+          ]
+        }
+      },
+      "logs": [],
+      "checkpoints": [],
+      "config": "configs/batch/short_b64.json",
+      "last_recorded_step": 120,
+      "recipe": {
+        "seed": 336,
+        "validation_seed": 337,
+        "measure_on_steps": [
+          1,
+          "every 10",
+          "last"
+        ],
+        "purpose": "short_training",
+        "remove_output_norm": false
+      }
+    },
+    {
+      "run": "short_probe136",
+      "dataset": "TinyStories",
+      "status": "completed",
+      "parameters": {
+        "model_configs": {
+          "vocab_size": 10000,
+          "max_context_length": 256,
+          "num_layers": 4,
+          "d_model": 512,
+          "num_heads": 16,
+          "d_ff": 1344,
+          "eps": 1e-08,
+          "theta": 10000.0,
+          "rope": true,
+          "norm_mode": "ahead",
+          "ffn": "swiglu"
+        },
+        "optimizer_configs": {
+          "alpha": 0.003,
+          "beta1": 0.99,
+          "beta2": 0.999,
+          "eps": 1e-08,
+          "lamda": 0.1,
+          "alpha_max": 0.003,
+          "alpha_min": 0.0006000000000000001,
+          "T_w": 20,
+          "T_c": 120,
+          "max_norm": 20,
+          "grad_eps": 1e-06
+        },
+        "train_configs": {
+          "batch_size": 136,
+          "context_length": 128,
+          "max_iteration": 3,
+          "valid_starts": [
+            1776286,
+            157073,
+            1358622,
+            1591796,
+            3079510,
+            4247274,
+            2632914,
+            5013737,
+            4872015,
+            3397523,
+            3027384,
+            3517432,
+            4827643,
+            4809632,
+            5053425,
+            4828125
+          ]
+        }
+      },
+      "logs": [],
+      "checkpoints": [],
+      "config": "configs/batch/short_probe136.json",
+      "last_recorded_step": 3,
+      "recipe": {
+        "seed": 336,
+        "validation_seed": 337,
+        "measure_on_steps": [
+          1,
+          "every 10",
+          "last"
+        ],
+        "purpose": "memory_probe",
+        "remove_output_norm": false
+      }
+    },
+    {
+      "run": "short_probe138",
+      "dataset": "TinyStories",
+      "status": "completed",
+      "parameters": {
+        "model_configs": {
+          "vocab_size": 10000,
+          "max_context_length": 256,
+          "num_layers": 4,
+          "d_model": 512,
+          "num_heads": 16,
+          "d_ff": 1344,
+          "eps": 1e-08,
+          "theta": 10000.0,
+          "rope": true,
+          "norm_mode": "ahead",
+          "ffn": "swiglu"
+        },
+        "optimizer_configs": {
+          "alpha": 0.003,
+          "beta1": 0.99,
+          "beta2": 0.999,
+          "eps": 1e-08,
+          "lamda": 0.1,
+          "alpha_max": 0.003,
+          "alpha_min": 0.0006000000000000001,
+          "T_w": 20,
+          "T_c": 120,
+          "max_norm": 20,
+          "grad_eps": 1e-06
+        },
+        "train_configs": {
+          "batch_size": 138,
+          "context_length": 128,
+          "max_iteration": 3,
+          "valid_starts": [
+            1776286,
+            157073,
+            1358622,
+            1591796,
+            3079510,
+            4247274,
+            2632914,
+            5013737,
+            4872015,
+            3397523,
+            3027384,
+            3517432,
+            4827643,
+            4809632,
+            5053425,
+            4828125
+          ]
+        }
+      },
+      "logs": [],
+      "checkpoints": [],
+      "config": "configs/batch/short_probe138.json",
+      "last_recorded_step": 3,
+      "recipe": {
+        "seed": 336,
+        "validation_seed": 337,
+        "measure_on_steps": [
+          1,
+          "every 10",
+          "last"
+        ],
+        "purpose": "memory_probe",
+        "remove_output_norm": false
+      }
+    },
+    {
+      "run": "short_probe139",
+      "dataset": "TinyStories",
+      "status": "partial",
+      "parameters": {
+        "model_configs": {
+          "vocab_size": 10000,
+          "max_context_length": 256,
+          "num_layers": 4,
+          "d_model": 512,
+          "num_heads": 16,
+          "d_ff": 1344,
+          "eps": 1e-08,
+          "theta": 10000.0,
+          "rope": true,
+          "norm_mode": "ahead",
+          "ffn": "swiglu"
+        },
+        "optimizer_configs": {
+          "alpha": 0.003,
+          "beta1": 0.99,
+          "beta2": 0.999,
+          "eps": 1e-08,
+          "lamda": 0.1,
+          "alpha_max": 0.003,
+          "alpha_min": 0.0006000000000000001,
+          "T_w": 20,
+          "T_c": 120,
+          "max_norm": 20,
+          "grad_eps": 1e-06
+        },
+        "train_configs": {
+          "batch_size": 139,
+          "context_length": 128,
+          "max_iteration": 3,
+          "valid_starts": [
+            1776286,
+            157073,
+            1358622,
+            1591796,
+            3079510,
+            4247274,
+            2632914,
+            5013737,
+            4872015,
+            3397523,
+            3027384,
+            3517432,
+            4827643,
+            4809632,
+            5053425,
+            4828125
+          ]
+        }
+      },
+      "logs": [],
+      "checkpoints": [],
+      "config": "configs/batch/short_probe139.json",
+      "last_recorded_step": 1,
+      "recipe": {
+        "seed": 336,
+        "validation_seed": 337,
+        "measure_on_steps": [
+          1,
+          "every 10",
+          "last"
+        ],
+        "purpose": "memory_probe",
+        "remove_output_norm": false
+      }
+    },
+    {
+      "run": "short_probe140",
+      "dataset": "TinyStories",
+      "status": "partial",
+      "parameters": {
+        "model_configs": {
+          "vocab_size": 10000,
+          "max_context_length": 256,
+          "num_layers": 4,
+          "d_model": 512,
+          "num_heads": 16,
+          "d_ff": 1344,
+          "eps": 1e-08,
+          "theta": 10000.0,
+          "rope": true,
+          "norm_mode": "ahead",
+          "ffn": "swiglu"
+        },
+        "optimizer_configs": {
+          "alpha": 0.003,
+          "beta1": 0.99,
+          "beta2": 0.999,
+          "eps": 1e-08,
+          "lamda": 0.1,
+          "alpha_max": 0.003,
+          "alpha_min": 0.0006000000000000001,
+          "T_w": 20,
+          "T_c": 120,
+          "max_norm": 20,
+          "grad_eps": 1e-06
+        },
+        "train_configs": {
+          "batch_size": 140,
+          "context_length": 128,
+          "max_iteration": 3,
+          "valid_starts": [
+            1776286,
+            157073,
+            1358622,
+            1591796,
+            3079510,
+            4247274,
+            2632914,
+            5013737,
+            4872015,
+            3397523,
+            3027384,
+            3517432,
+            4827643,
+            4809632,
+            5053425,
+            4828125
+          ]
+        }
+      },
+      "logs": [],
+      "checkpoints": [],
+      "config": "configs/batch/short_probe140.json",
+      "last_recorded_step": 1,
+      "recipe": {
+        "seed": 336,
+        "validation_seed": 337,
+        "measure_on_steps": [
+          1,
+          "every 10",
+          "last"
+        ],
+        "purpose": "memory_probe",
+        "remove_output_norm": false
+      }
+    },
+    {
+      "run": "short_probe144",
+      "dataset": "TinyStories",
+      "status": "partial",
+      "parameters": {
+        "model_configs": {
+          "vocab_size": 10000,
+          "max_context_length": 256,
+          "num_layers": 4,
+          "d_model": 512,
+          "num_heads": 16,
+          "d_ff": 1344,
+          "eps": 1e-08,
+          "theta": 10000.0,
+          "rope": true,
+          "norm_mode": "ahead",
+          "ffn": "swiglu"
+        },
+        "optimizer_configs": {
+          "alpha": 0.003,
+          "beta1": 0.99,
+          "beta2": 0.999,
+          "eps": 1e-08,
+          "lamda": 0.1,
+          "alpha_max": 0.003,
+          "alpha_min": 0.0006000000000000001,
+          "T_w": 20,
+          "T_c": 120,
+          "max_norm": 20,
+          "grad_eps": 1e-06
+        },
+        "train_configs": {
+          "batch_size": 144,
+          "context_length": 128,
+          "max_iteration": 3,
+          "valid_starts": [
+            1776286,
+            157073,
+            1358622,
+            1591796,
+            3079510,
+            4247274,
+            2632914,
+            5013737,
+            4872015,
+            3397523,
+            3027384,
+            3517432,
+            4827643,
+            4809632,
+            5053425,
+            4828125
+          ]
+        }
+      },
+      "logs": [],
+      "checkpoints": [],
+      "config": "configs/batch/short_probe144.json",
+      "last_recorded_step": 1,
+      "recipe": {
+        "seed": 336,
+        "validation_seed": 337,
+        "measure_on_steps": [
+          1,
+          "every 10",
+          "last"
+        ],
+        "purpose": "memory_probe",
+        "remove_output_norm": false
+      }
+    },
+    {
+      "run": "short_probe160",
+      "dataset": "TinyStories",
+      "status": "partial",
+      "parameters": {
+        "model_configs": {
+          "vocab_size": 10000,
+          "max_context_length": 256,
+          "num_layers": 4,
+          "d_model": 512,
+          "num_heads": 16,
+          "d_ff": 1344,
+          "eps": 1e-08,
+          "theta": 10000.0,
+          "rope": true,
+          "norm_mode": "ahead",
+          "ffn": "swiglu"
+        },
+        "optimizer_configs": {
+          "alpha": 0.003,
+          "beta1": 0.99,
+          "beta2": 0.999,
+          "eps": 1e-08,
+          "lamda": 0.1,
+          "alpha_max": 0.003,
+          "alpha_min": 0.0006000000000000001,
+          "T_w": 20,
+          "T_c": 120,
+          "max_norm": 20,
+          "grad_eps": 1e-06
+        },
+        "train_configs": {
+          "batch_size": 160,
+          "context_length": 128,
+          "max_iteration": 3,
+          "valid_starts": [
+            1776286,
+            157073,
+            1358622,
+            1591796,
+            3079510,
+            4247274,
+            2632914,
+            5013737,
+            4872015,
+            3397523,
+            3027384,
+            3517432,
+            4827643,
+            4809632,
+            5053425,
+            4828125
+          ]
+        }
+      },
+      "logs": [],
+      "checkpoints": [],
+      "config": "configs/batch/short_probe160.json",
+      "last_recorded_step": 0,
+      "recipe": {
+        "seed": 336,
+        "validation_seed": 337,
+        "measure_on_steps": [
+          1,
+          "every 10",
+          "last"
+        ],
+        "purpose": "memory_probe",
+        "remove_output_norm": false
+      }
+    }
+  ],
+  "reports": {
+    "recipes/sweep": {
+      "base_config": "configs/lr/baseline.json",
+      "seed": 336,
+      "validation_seed": 337,
+      "dtype": "fp32",
+      "context_length": 128,
+      "validation_batch_size": 16,
+      "planned_steps": 120,
+      "warmup_steps": 20,
+      "allocator_fraction": 0.24,
+      "optimizer": "AdamW",
+      "betas": [
+        0.99,
+        0.999
+      ],
+      "eps": 1e-08,
+      "weight_decay": 0.1,
+      "grad_clip": 20,
+      "min_lr_ratio": 0.2,
+      "batch_sizes": [
+        1,
+        16,
+        64,
+        128,
+        138
+      ],
+      "peak_lr": 0.003,
+      "probe_steps": 3,
+      "script": "experiments/scripts/batch/sweep.py"
+    }
+  },
+  "source_catalog": {
+    "b1.csv": {
+      "original_path": "experiments/data/batch/raw/b1.csv",
+      "sha256": "b03c829bd1a9528dfb6433761c9eea1a5872973089a3781bffee4e3bfe67f334",
+      "bytes": 5106,
+      "rows": 120,
+      "verified_training": 120,
+      "verified_validation": 13
+    },
+    "b128.csv": {
+      "original_path": "experiments/data/batch/raw/b128.csv",
+      "sha256": "1d513e23639f74bda9575326ba7886fd58aea37df223bddd51fbe962ed4f46d7",
+      "bytes": 5135,
+      "rows": 120,
+      "verified_training": 120,
+      "verified_validation": 13
+    },
+    "b138.csv": {
+      "original_path": "experiments/data/batch/raw/b138.csv",
+      "sha256": "0197951fdab0dc61dd1df56bc3a7ab2bf99f1778747e86df4e3bda84da41cf26",
+      "bytes": 5134,
+      "rows": 120,
+      "verified_training": 120,
+      "verified_validation": 13
+    },
+    "b16.csv": {
+      "original_path": "experiments/data/batch/raw/b16.csv",
+      "sha256": "568e6a0c23fd3735cf5a33b9c9abc3edbc83732b246778ddbeb8c313efa0e3a2",
+      "bytes": 5096,
+      "rows": 120,
+      "verified_training": 120,
+      "verified_validation": 13
+    },
+    "b64.csv": {
+      "original_path": "experiments/data/batch/raw/b64.csv",
+      "sha256": "594e561379873e322e77d747869e9da575152ec1baecb58294cf340b96003612",
+      "bytes": 5139,
+      "rows": 120,
+      "verified_training": 120,
+      "verified_validation": 13
+    },
+    "probe136.csv": {
+      "original_path": "experiments/data/batch/raw/probe136.csv",
+      "sha256": "1fe08338f21dbd89be18210e09571f7647ad2279307fdfd52684d16324dab832",
+      "bytes": 178,
+      "rows": 3,
+      "verified_training": 3,
+      "verified_validation": 2
+    },
+    "probe138.csv": {
+      "original_path": "experiments/data/batch/raw/probe138.csv",
+      "sha256": "72f10be4ed824ef4ad0f2808e5215887fc74bae86ad78720931038443b224e83",
+      "bytes": 175,
+      "rows": 3,
+      "verified_training": 3,
+      "verified_validation": 2
+    },
+    "probe139.csv": {
+      "original_path": "experiments/data/batch/raw/probe139.csv",
+      "sha256": "ff3e1990d2d3bf3fb1c9ffc32f35da75257e94cb8752b3517f721e2de49abdff",
+      "bytes": 81,
+      "rows": 1,
+      "verified_training": 1,
+      "verified_validation": 1
+    },
+    "probe140.csv": {
+      "original_path": "experiments/data/batch/raw/probe140.csv",
+      "sha256": "bd5b936510327a61623c306ecdbdb9d49e66a2702aa00e4552c0d62aec8df346",
+      "bytes": 81,
+      "rows": 1,
+      "verified_training": 1,
+      "verified_validation": 1
+    },
+    "probe144.csv": {
+      "original_path": "experiments/data/batch/raw/probe144.csv",
+      "sha256": "e6fb72fc5b0fad79a5e2cb56af66d3a7280c561461dc67f5e642b4b4baaa4e9e",
+      "bytes": 81,
+      "rows": 1,
+      "verified_training": 1,
+      "verified_validation": 1
+    },
+    "probe160.csv": {
+      "original_path": "experiments/data/batch/raw/probe160.csv",
+      "sha256": "59fc30122588f4e5c7fac4d800e32625adfb0ab2517c60d747382af061cc9156",
+      "bytes": 23,
+      "rows": 0,
+      "verified_training": 0,
+      "verified_validation": 0
+    }
+  }
+}
