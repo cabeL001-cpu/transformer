@@ -21,6 +21,8 @@
 | `timing.csv` | 记录训练/推理耗时、吞吐率与显存峰值 |
 | `generations.jsonl` | 生成的文本 |
 
+为避免文件过大，OWT 的训练损失按编号拆为 `train_loss-0001.csv` 等文件。
+
 
 
 

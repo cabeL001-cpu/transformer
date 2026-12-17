@@ -9,11 +9,11 @@ import os
 from pathlib import Path
 import re
 import tempfile
-from contextlib import ExitStack
+from contextlib import ExitStack, nullcontext
 import zipfile
 
 from export_archives import import_archives
-from experiment_store import locked_group, read_index, read_rows
+from experiment_store import locked_group, owt_train_loss_parts, read_index, read_rows, split_owt_train_loss
 
 ROOT = Path(__file__).resolve().parents[2]
 GROUPS = ("lr", "batch", "norm", "ffn", "rope", "tinystory", "owt", "classical_chinese", "data_type")
@@ -291,21 +291,26 @@ def main():
             supplement_history(experiments)
             for exp in experiments.values():
                 exp.save_index()
+        owt_csv = stage / "owt/train_loss.csv"
+        split_owt_train_loss(owt_csv, owt_csv.parent)
+        owt_csv.unlink()
         for group in GROUPS:
+            source = stage / group
             dest = output / group
             dest.mkdir(exist_ok=True)
-            if output == ROOT / "experiments/data":
-                with locked_group(group):
+            in_place = output == ROOT / "experiments/data"
+            with locked_group(group) if in_place else nullcontext():
+                if in_place:
                     saved = read_index(group)
-                    index = read_json(stage / group / "runs.json")
+                    index = read_json(source / "runs.json")
                     for key in ("reports", "source_catalog"):
                         index[key] = saved.get(key, {})
-                    write_json(stage / group / "runs.json", index)
-                    for p in (stage / group).iterdir():
-                        p.replace(dest / p.name)
-            else:
-                for p in (stage / group).iterdir():
+                    write_json(source / "runs.json", index)
+                stale = [p for p in owt_train_loss_parts(dest) if not (source / p.name).is_file()] if group == "owt" else []
+                for p in source.iterdir():
                     p.replace(dest / p.name)
+                for p in stale:
+                    p.unlink()
             print(f"{group}: {len(experiments[group].runs)} runs", flush=True)
 
 

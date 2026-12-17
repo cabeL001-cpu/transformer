@@ -1,7 +1,8 @@
 """Read and update experiment metadata in the common runs.json format."""
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 import csv
 import fcntl
+import io
 import json
 import os
 from pathlib import Path
@@ -67,12 +68,56 @@ def save_report(group, key, value, *, replace=True):
         atomic_json(index_path(group), data)
 
 
+def owt_train_loss_parts(directory):
+    return sorted(directory.glob("train_loss-[0-9][0-9][0-9][0-9].csv"))
+
+
+def split_owt_train_loss(source, output, *, max_bytes=45_000_000):
+    """Write numbered CSVs with the same header and complete records."""
+    buffer = io.StringIO(newline="")
+    writer = csv.writer(buffer)
+
+    def encode(row):
+        buffer.seek(0)
+        buffer.truncate()
+        writer.writerow(row)
+        return buffer.getvalue().encode("utf-8")
+
+    with source.open(encoding="utf-8", newline="") as file, ExitStack() as parts:
+        rows = csv.reader(file)
+        header = encode(next(rows))
+        if len(header) > max_bytes:
+            raise ValueError("CSV header exceeds the part size limit")
+
+        def open_part(number):
+            part = parts.enter_context((output / f"train_loss-{number:04}.csv").open("xb"))
+            part.write(header)
+            return part
+
+        number = 1
+        part = open_part(number)
+        size = len(header)
+        for row in rows:
+            record = encode(row)
+            if len(header) + len(record) > max_bytes:
+                raise ValueError("CSV record exceeds the part size limit")
+            if size + len(record) > max_bytes:
+                part.close()
+                number += 1
+                part = open_part(number)
+                size = len(header)
+            part.write(record)
+            size += len(record)
+
+
 def read_rows(group, table):
     """Yield the rows of an existing common CSV without materializing the whole file."""
-    path = DATA / group / (table + ".csv")
-    if path.is_file():
-        with path.open(encoding="utf-8", newline="") as file:
-            yield from csv.DictReader(file)
+    directory = DATA / group
+    parts = owt_train_loss_parts(directory) if (group, table) == ("owt", "train_loss") else []
+    for path in parts or [directory / (table + ".csv")]:
+        if path.is_file():
+            with path.open(encoding="utf-8", newline="") as file:
+                yield from csv.DictReader(file)
 
 
 def replace_series(group, run, tables, run_entry):
