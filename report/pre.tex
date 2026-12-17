@@ -115,14 +115,14 @@ def main():
 \end{frame}
 \section{实验}
 \begin{frame}{学习率}
-\plotplaceholder{experiments/figs/learning_rate.png}{学习率：val-loss + train-loss 曲线}
+\plotplaceholder{experiments/figs/lr/learning_rate.png}{学习率：val-loss + train-loss 曲线}
 \begin{itemize}\small
 \item $\alpha_{\max}=0.003/0.005$（基线）$/0.0075$，余弦退火至 $0.2\alpha_{\max}$。
 \item 学习率大时更新步长与梯度噪声更大，易在最优点附近震荡；学习率小时步长小、收敛平稳但前期慢
 \end{itemize}
 \end{frame}
 \begin{frame}{归一化}
-\plotplaceholder{experiments/figs/normalization.png}{归一化：val-loss + train-loss 曲线}
+\plotplaceholder{experiments/figs/norm/normalization.png}{归一化：val-loss + train-loss 曲线}
 \begin{itemize}\small
 \item pre-norm（基线）/ post-norm / 无归一化
 \item 无归一化时梯度持续放大，最终梯度爆炸、参数溢出，降低学习率也难以拉回来；
@@ -130,14 +130,14 @@ def main():
 \end{itemize}
 \end{frame}
 \begin{frame}{位置编码}
-\plotplaceholder{experiments/figs/position_encoding.png}{位置编码：val-loss + train-loss 曲线}
+\plotplaceholder{experiments/figs/rope/position_encoding.png}{位置编码：val-loss + train-loss 曲线}
 \begin{itemize}\small
 \item 无位置编码仍能收敛，但整条曲线始终高于基线；
 \item 这说明自注意力本身对序列顺序不敏感，但少了顺序信息的模型拟合效果不好
 \end{itemize}
 \end{frame}
 \begin{frame}{线性层}
-\plotplaceholder{experiments/figs/linear.png}{线性层（FFN）：val-loss + train-loss 曲线}
+\plotplaceholder{experiments/figs/ffn/linear.png}{线性层（FFN）：val-loss + train-loss 曲线}
 \begin{itemize}\small
 \item SwiGLU（基线，$d_{ff}=1344$）/ SiLU（$d_{ff}=2048$）
 \item 两条曲线高度接近，SwiGLU 微弱领先。

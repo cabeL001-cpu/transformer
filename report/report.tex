@@ -1,0 +1,1739 @@
+% !TEX program = xelatex
+% 通用课程报告模板
+% 建议使用 XeLaTeX 编译；正文中的“【请填写】”均可替换或删除。
+\documentclass[UTF8, fontset=fandol, a4paper, 11pt]{ctexart}
+
+% ===== 原报告保留的兼容与排版设置 =====
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+\fi
+\setlength{\emergencystretch}{5em}
+\let\originalunderscore\_
+\renewcommand{\_}{\originalunderscore\allowbreak}
+\sloppy
+
+\usepackage[left=2.4cm, right=2.4cm, top=2.5cm, bottom=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{upquote}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{hyperref}
+
+% 原报告没有实际插图；这里仅新增 graphicx，以支持标准图片插入格式。
+\usepackage{graphicx}
+\graphicspath{{experiments/figs/}{../experiments/figs/}}
+
+% ===== 报告基本信息：通常只需修改这里 =====
+\newcommand{\ReportTitle}{LLM Lab 课程报告}
+
+% ===== 颜色与超链接 =====
+\definecolor{codebg}{RGB}{247, 248, 250}
+\definecolor{codeframe}{RGB}{190, 196, 204}
+\definecolor{codekeyword}{RGB}{28, 82, 163}
+\definecolor{codecomment}{RGB}{35, 120, 70}
+\definecolor{codestring}{RGB}{174, 42, 42}
+\definecolor{linkblue}{RGB}{30, 91, 150}
+
+% 为兼容不同 PDF 阅读器，文件属性建议使用 ASCII 文本。
+\hypersetup{
+  unicode=true,
+  pdfencoding=auto,
+  colorlinks=true,
+  linkcolor=linkblue,
+  urlcolor=linkblue,
+  citecolor=linkblue,
+  pdfauthor={},
+  pdftitle={CS336 Lab 1}
+}
+
+% ===== 可选的自定义语言；可按课程需要修改关键字 =====
+\lstdefinelanguage{Pseudo}{
+  morekeywords={function, return, if, else, while, for, input, output, true, false},
+  sensitive=true,
+  morecomment=[l]{//},
+  morestring=[b]"
+}
+
+% ===== 代码块统一样式（继承自原报告） =====
+\lstset{
+  numbers=left,
+  numberstyle=\scriptsize\color{gray},
+  numbersep=8pt,
+  keywordstyle=\color{codekeyword}\bfseries,
+  commentstyle=\color{codecomment},
+  stringstyle=\color{codestring},
+  frame=single,
+  rulecolor=\color{codeframe},
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  backgroundcolor=\color{codebg},
+  captionpos=t,
+  xleftmargin=1.5em,
+  xrightmargin=1.5em,
+  framexleftmargin=0.7em,
+  aboveskip=0.9em,
+  belowskip=0.9em
+}
+
+% ===== 正文、列表与表格间距 =====
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.25em}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.25}
+\setlist[itemize]{leftmargin=2.2em, itemsep=0.25em, topsep=0.4em}
+\setlist[enumerate]{leftmargin=2.5em, itemsep=0.25em, topsep=0.4em}
+\setcounter{tocdepth}{2}
+
+\title{\textbf{\ReportTitle}}
+\author{}
+\date{}
+
+% 题目与作答区
+\usepackage{needspace}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable,skins}
+\newtcolorbox{answer}{
+  enhanced,breakable,sharp corners,boxrule=0.55pt,frame hidden,
+  overlay={\draw[black,line width=0.65pt] (frame.south west) rectangle (frame.north east);},
+  colframe=black,colback=white,colbacktitle=white,coltitle=black,
+  title={答：},fonttitle=\bfseries,titlerule=0pt,
+  boxsep=0pt,left=8pt,right=8pt,toptitle=5pt,bottomtitle=0pt,
+  top=3pt,bottom=6pt,before skip=5pt,after skip=8pt,
+  pad at break*=5pt,lines before break=3,
+  before upper={\setlength{\tabcolsep}{4pt}\setlength{\parskip}{3pt}\setlength{\parindent}{0pt}\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}}
+}
+% 使框内的插图、图注和引用编号随答案一起排版。
+\makeatletter
+\newenvironment{answerfigure}{%
+  \par\smallskip\noindent\begin{minipage}{\linewidth}%
+  \def\@captype{figure}\setlength{\abovecaptionskip}{4pt}%
+}{\end{minipage}\par\smallskip}
+\makeatother
+\lstdefinestyle{projecttree}{
+  numbers=none,language={},tabsize=4,
+  basicstyle=\ttfamily\fontsize{8.5pt}{13pt}\selectfont,
+  morecomment=[l]{\#},commentstyle=\normalfont\ttfamily\fontsize{8pt}{13pt}\selectfont\color{black!72},
+  columns=fullflexible,keepspaces=true,
+  xleftmargin=9pt,xrightmargin=9pt,framexleftmargin=6pt,framexrightmargin=6pt,
+  framesep=2pt,framerule=0.45pt,aboveskip=6pt,belowskip=8pt,
+  breaklines=true,breakindent=0pt
+}
+\begin{document}
+
+% 使用普通页码，不在页眉显示当前章节名称。
+\pagestyle{plain}
+
+\maketitle
+
+\begingroup
+\setlist[itemize]{itemsep=1pt,topsep=3pt}
+\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=5pt,belowskip=5pt}
+\section{对作业文档中问题的回答}
+
+\Needspace{12\baselineskip}
+\subsection{字节级 BPE 与分词器}
+
+% unicode1
+\Needspace{8\baselineskip}
+\subsubsection{理解 Unicode（1 分）}
+{\small \noindent\texttt{unicode1}}\par\nopagebreak
+
+\Needspace{5\baselineskip}
+\noindent\textbf{(a)} \texttt{chr(0)} 返回哪个 Unicode 字符？
+
+
+\noindent\textbf{提交内容：}一句话。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+第 0 个 Unicode 字符，即 \texttt{NUL}（\texttt{U+0000}），是不可打印的控制字符。
+
+\end{answer}
+\Needspace{5\baselineskip}
+\noindent\textbf{(b)} 这个字符的字符串表示（\texttt{\_\_repr\_\_()}）与打印出来的表示有什么不同？
+
+
+\noindent\textbf{提交内容：}一句话。
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+这个字符的字符串表示为 \texttt{'\textbackslash x00'}，打印出来通常不可见。
+
+
+\end{answer}
+\Needspace{5\baselineskip}
+\noindent\textbf{(c)} 这个字符出现在文本中时会发生什么？可以在 Python 解释器中尝试以下代码，看看结果是否符合预期：
+
+\begin{lstlisting}[numbers=none,language={}]
+>>> chr(0)
+>>> print(chr(0))
+>>> "this is a test" + chr(0) + "string"
+>>> print("this is a test" + chr(0) + "string")
+\end{lstlisting}
+
+
+\noindent\textbf{提交内容：}一句话。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+该字符出现在文本中时，字符串表示会含有转义序列 \texttt{\textbackslash x00}（如例子中拼接字符串的表示为 \texttt{'this is a test\textbackslash x00string'}），而用 \texttt{print()} 打印时，该字符通常不可见，显示为 \texttt{this is a teststring}。
+\end{answer}
+
+% unicode2
+\Needspace{10\baselineskip}
+\subsubsection{Unicode 编码（3 分）}
+{\small \noindent\texttt{unicode2}}\par\nopagebreak
+
+\Needspace{5\baselineskip}
+\noindent\textbf{(a)} 为什么训练分词器时更倾向于使用 UTF-8 编码的字节，而不是 UTF-16 或 UTF-32？比较不同输入字符串在这些编码下的输出可能有所帮助。
+
+
+\noindent\textbf{提交内容：}一至两句话。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+对于相同的文本，UTF-16 与 UTF-32 的编码长度往往大于 UTF-8 的编码长度（例如，\texttt{hello} 的 UTF-8、UTF-16、UTF-32 编码的字节数分别为 5、12、24（后两者含字节序标记 BOM））；用它们训练分词器可能需要处理更多数据。即用 UTF-8 编码或能减少计算量。
+\end{answer}
+\Needspace{14\baselineskip}
+\noindent\textbf{(b)} 下面这个函数试图将 UTF-8 字节串解码为 Unicode 字符串，但实现是错误的。为什么？请给出一个会产生错误结果的输入字节串。
+
+\begin{lstlisting}[numbers=none,language={}]
+def decode_utf8_bytes_to_str_wrong(bytestring: bytes):
+    return "".join([bytes([b]).decode("utf-8") for b in bytestring])
+>>> decode_utf8_bytes_to_str_wrong("hello".encode("utf-8"))
+'hello'
+\end{lstlisting}
+
+
+\noindent\textbf{提交内容：}一个使 \texttt{decode\_utf8\_bytes\_to\_str\_wrong()} 产生错误输出的输入字节串，以及一句说明函数为何错误的话。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+输入 \texttt{"你".encode("utf-8")} 会使该函数报错。UTF-8 将“你”编码为 3 个字节，这 3 个字节合并才能解码出“你”，而该函数将每个字节分别解码，因而触发 \texttt{UnicodeDecodeError}。
+\end{answer}
+\Needspace{5\baselineskip}
+\noindent\textbf{(c)} 给出一个无法解码为任何 Unicode 字符（或字符序列）的双字节序列。
+
+
+\noindent\textbf{提交内容：}一个例子，并用一句话解释。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+\texttt{b'\textbackslash xff\textbackslash xff'} 无法按 UTF-8 解码，因为 UTF-8 编码规则中，
+表示一个字符的单个字节的二进制必须为 \texttt{0xxxxxxx}；表示一个字符的两个字节的二进制必须分别为 \texttt{110xxxxx 10xxxxxx}；这个序列不符合上述规则，故无法解码。
+\end{answer}
+
+% train_bpe
+\Needspace{8\baselineskip}
+\subsubsection{BPE 分词器训练（15 分）}
+{\small \noindent\texttt{train\_bpe}}\par\nopagebreak
+
+
+\noindent\textbf{提交内容：}编写一个函数，接收输入文本文件路径并训练字节级 BPE 分词器。该函数至少应支持以下输入参数。
+
+\noindent\textbf{输入}\par\nopagebreak
+
+\begin{itemize}
+  \item \texttt{input\_path: str}：包含 BPE 分词器训练数据的文本文件路径。
+  \item \texttt{vocab\_size: int}：正整数，规定最终词表的最大大小，包括初始字节词表、合并产生的词条和所有特殊 token。
+  \item \texttt{special\_tokens: list[str]}：需要加入词表的字符串列表。训练期间，将它们视为阻止跨越其范围进行合并的硬边界，但不将其计入合并统计。
+\end{itemize}
+
+训练函数应返回得到的词表和合并列表。
+
+\noindent\textbf{输出}\par\nopagebreak
+
+\begin{itemize}
+  \item \texttt{vocab: dict[int, bytes]}：分词器词表，将 \texttt{int}（词表中的 token ID）映射到 \texttt{bytes}（token 的字节）。
+  \item \texttt{merges: list[tuple[bytes, bytes]]}：训练产生的 BPE 合并列表。每项是两个 \texttt{bytes} 构成的元组 \texttt{(token1, token2)}，表示 \texttt{token1} 与 \texttt{token2} 合并。列表应按合并产生的先后顺序排列。
+\end{itemize}
+\Needspace{6\baselineskip}
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+实现路径：
+\begin{enumerate}
+    \item {\small \url{https://github.com/cabeL001-cpu/transformer/blob/master/model/tokenizer/naive_tokenizer.py}}  中的 \texttt{tokenizer\_train()} 函数。
+
+
+    \item {\small \url{https://github.com/cabeL001-cpu/transformer/blob/master/model/tokenizer/tokenizer.py}} 中 \texttt{Tokenizer} 类的 \texttt{train()} 方法。
+\end{enumerate}
+\par 其中 \texttt{naive\_tokenizer.py} 只是用于学习的一次尝试，仅实现了正确的算法，没有做性能优化，没有用于实际训练。
+
+\par \texttt{tokenizer.py} 是正式实现，其中的 \texttt{train()} 方法会用 \texttt{multiprocessing} 根据 \texttt{self.dataset\_path} 和 \texttt{self.special\_tokens} 预分词，统计每个 pre-token 的频率，进而计算 token 对的总频率，再用堆找出出现频率最大的 token 对合并。
+\par 同时维护三个字典，记录每个 pre-token 的分词状态、各 token 对的出现频率和出现位置，以降低计算量。当词表长度达到设定阈值后，方法返回 \texttt{vocab} 与 \texttt{merges}，并将它们存储到传入的 \texttt{save\_path}。
+
+\end{answer}
+
+\Needspace{17\baselineskip}
+% train_bpe_tinystories
+\Needspace{8\baselineskip}
+\subsubsection{在 TinyStories 上训练 BPE（2 分）}
+{\small \noindent\texttt{train\_bpe\_tinystories}}\par\nopagebreak
+
+\Needspace{5\baselineskip}
+\noindent\textbf{(a)} 在 TinyStories 上训练字节级 BPE 分词器，最大词表大小设为 10,000。确保将 TinyStories 的特殊 token \texttt{<|endoftext|>} 加入词表。将最终词表和合并列表序列化到磁盘，便于进一步检查。训练耗费了多少时间和内存？词表中最长的 token 是什么？它是否合理？
+
+\noindent\textbf{资源要求：}$\leq$ 30 分钟（不使用 GPU），$\leq$ 30 GB RAM。
+
+提示：预分词时使用 \texttt{multiprocessing}，并利用以下两点，应能将 BPE 训练时间降到 2 分钟以内：
+
+\begin{itemize}
+  \item (a) 数据文件中的 \texttt{<|endoftext|>} 用于分隔文档。
+  \item (b) 应用 BPE 合并前，先单独处理 \texttt{<|endoftext|>} 这个特殊情况。
+\end{itemize}
+
+
+\noindent\textbf{提交内容：}一至两句话。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+根据训练日志，训练共耗时 26.4 秒，另一次测量的峰值内存（PSS）约为 123~MiB。
+词表中的最长 token 为 \texttt{\textvisiblespace{}accomplishment}、\texttt{\textvisiblespace{}disappointment} 和 \texttt{\textvisiblespace{}responsibility}（均含一个前缀空格），这三个词都是英语单词，比较合理。
+\end{answer}
+\Needspace{5\baselineskip}
+\noindent\textbf{(b)} 对代码进行性能分析。分词器训练过程的哪一部分最耗时？
+
+
+\noindent\textbf{提交内容：}一至两句话。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+训练初始化最耗时，包括多进程预分词、初始化堆和字典（需要统计 pre-token 出现的频率、统计相邻 token 对出现的频率、出现在哪些 pre-token 中）。实际训练中初始化共用时 23.89 秒，占总时间的 $90.4\%$。
+\end{answer}
+
+% train_bpe_expts_owt
+\Needspace{18\baselineskip}
+\subsubsection{在 OpenWebText 上训练 BPE（2 分）}
+{\small \noindent\texttt{train\_bpe\_expts\_owt}}\par\nopagebreak
+
+\Needspace{5\baselineskip}
+\noindent\textbf{(a)} 在 OpenWebText 上训练字节级 BPE 分词器，最大词表大小设为 32,000。将词表和合并列表序列化到磁盘，便于检查。词表中最长的 token 是什么？它是否合理？
+
+\noindent\textbf{资源要求：}$\leq$ 12 小时（不使用 GPU），$\leq$ 100 GB RAM。
+
+
+\noindent\textbf{提交内容：}一至两句话。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+最长 token 有两个，分别是连续 64 个连字符 \texttt{-} 和连续 16 组 \texttt{ÃÂ}，均占 64 字节。前者常用于分隔网页内容，后者可能是数据集中多次出现的乱码，比较合理。
+\end{answer}
+\Needspace{5\baselineskip}
+\noindent\textbf{(b)} 比较在 TinyStories 和 OpenWebText 上训练得到的分词器，说明其异同。
+
+
+\noindent\textbf{提交内容：}一至两句话。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+\textbf{相同：}
+两个分词器采用相同的训练算法和预分词模式，特殊 token 也相同。因此，
+两个分词器在初期都做了大量相同的合并。
+\par\textbf{不同：}
+TinyStories 词表较小，其中较长的 token 多是一个完整的单词；OpenWebText 的词表更大，且从网络语料中训练，其词表中的 token 可能更长，包含更多专业单词、专有名词以及网页分割符、重复出现的乱码等等。
+\end{answer}
+
+% tokenizer
+\Needspace{18\baselineskip}
+\subsubsection{实现分词器（15 分）}
+{\small \noindent\texttt{tokenizer}}\par\nopagebreak
+
+
+\noindent\textbf{提交内容：}实现 \texttt{Tokenizer} 类。给定词表和合并列表，它应能将文本编码成整数 ID，也能将整数 ID 解码成文本。还应支持用户提供的特殊 token：若尚不在词表中，就将其添加进去。
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+实现路径：\par\nopagebreak
+\noindent{\small \url{https://github.com/cabeL001-cpu/transformer/blob/master/model/tokenizer/tokenizer.py}}
+
+代码实现了 \texttt{Tokenizer} 类，它接受下述参数初始化：数据集路径 \texttt{dataset\_path}、预分词正则表达式 \texttt{PAT}、词表大小上限 \texttt{max\_vocab\_size} 和特殊 token 列表 \texttt{special\_tokens}。还可同时传入 \texttt{vocab\_path} 和 \texttt{merge\_rules\_path} 加载已有词表和合并规则。
+\par 提供了下述方法：\texttt{chunk\_and\_count()} 将语料分块并统计预分词频率，\texttt{train()} 训练并保存词表和合并规则，\texttt{encode()} 将文本编码为 token ID 序列，\texttt{decode()} 将 ID 序列还原为文本。
+
+\end{answer}
+
+% tokenizer_experiments
+\Needspace{18\baselineskip}
+\subsubsection{分词器实验（4 分）}
+{\small \noindent\texttt{tokenizer\_experiments}}\par\nopagebreak
+
+\Needspace{5\baselineskip}
+\noindent\textbf{(a)} 从 TinyStories 和 OpenWebText 各抽取 10 篇文档。分别使用此前在这两个数据集上训练的分词器（词表大小分别为 10K 和 32K），将抽样文档编码为整数 ID。每个分词器的压缩率是多少，以字节/token 计？
+
+
+\noindent\textbf{提交内容：}一至两句话。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+从两个验证集各抽取 10 篇文档，用总字节数除以总 token 数得：
+
+\begin{itemize}
+    \item TinyStories 的压缩率为 $7{,}853/1{,}839\approx 4.27$ 字节/token；
+    \item  OpenWebText 的压缩率为 $119{,}162/54{,}431\approx 2.19$ 字节/token。
+\end{itemize}
+\end{answer}
+\Needspace{5\baselineskip}
+\noindent\textbf{(b)} 如果用 TinyStories 分词器处理 OpenWebText 样本，会发生什么？比较压缩率，和/或定性描述现象。
+
+
+\noindent\textbf{提交内容：}一至两句话。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+用 TinyStories 分词器编码前一题中 OpenWebText 的文档，得到 87,001 个 token，压缩率降至 $119{,}162/87{,}001\approx 1.37$ 字节/token，相同的内容需要多用约 $60\%$ 的 token。
+
+这可能是因为 OpenWebText 的语言模式与 TinyStories 中的语言模式差异较大，TinyStories 训练出的分词器本身词表较小，且没有学到网络文本中常出现的用词，导致压缩率下降。
+\end{answer}
+\Needspace{5\baselineskip}
+\noindent\textbf{(c)} 估计分词器吞吐量，例如字节/秒。对 Pile 数据集（825 GB 文本）分词需要多长时间？
+
+
+\noindent\textbf{提交内容：}一至两句话。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+根据训练日志，处理 OpenWebText 训练集的 11.92 GB 文本用时 710.05 秒，平均吞吐量为 $1.68\times10^7$ 字节/秒。按此估算，处理 825 GB 的 Pile 需约 13.7 小时。
+\end{answer}
+\Needspace{5\baselineskip}
+\noindent\textbf{(d)} 用 TinyStories 和 OpenWebText 分词器分别编码各自的训练集和开发集，得到整数 token ID 序列。之后会用它们训练语言模型。建议将 token ID 序列化为 \texttt{uint16} 类型的 NumPy 数组。
+
+为什么 \texttt{uint16} 是合适的选择？
+
+
+\noindent\textbf{提交内容：}一至两句话。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+实现路径：\par\nopagebreak
+\noindent{\small \url{https://github.com/cabeL001-cpu/transformer/blob/master/model/data_processed.py}}
+
+脚本会用两个分词器多进程编码各自的训练集与验证集，将 token ID 保存为 \texttt{.npy} 文件供后续训练使用。
+
+因为两个词表的大小分别为 $10{,}000$ 与 $32{,}000$，它们编码的 token ID 必小于 $2^{16}=65{,}536$，用 \texttt{uint16} 存储这些 ID 不会越界，又能节省存储空间。
+
+\end{answer}
+
+\Needspace{12\baselineskip}
+\subsection{Transformer 语言模型架构}
+
+
+% linear
+\Needspace{8\baselineskip}
+\subsubsection{实现线性模块（1 分）}
+{\small \noindent\texttt{linear}}\par\nopagebreak
+
+
+\noindent\textbf{提交内容：}实现一个继承 \texttt{torch.nn.Module} 的 \texttt{Linear} 类，执行线性变换。实现应遵循 PyTorch 内置 \texttt{nn.Linear} 的接口，但不包含偏置参数或 \texttt{bias} 实参。建议采用以下接口：
+
+\begin{lstlisting}[numbers=none,language={}]
+def __init__(self, in_features, out_features, device=None, dtype=None)
+def forward(self, x: torch.Tensor) -> torch.Tensor
+\end{lstlisting}
+\begin{itemize}
+  \item \texttt{in\_features: int}：输入的最后一个维度的大小。
+  \item \texttt{out\_features: int}：输出的最后一个维度的大小。
+  \item \texttt{device: torch.device | None = None}：存储参数的设备。
+  \item \texttt{dtype: torch.dtype | None = None}：参数的数据类型。
+\end{itemize}
+
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+实现路径：\par\nopagebreak
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/blob/master/model/layers.py}} 中的 \texttt{Linear} 类。
+
+该类继承 \texttt{torch.nn.Module}，使用 \texttt{torch.nn.init.trunc\_normal\_} 初始化权重，实现了无偏置的矩阵乘法。
+
+\end{answer}
+
+% embedding
+\Needspace{15\baselineskip}
+\subsubsection{实现嵌入模块（1 分）}
+{\small \noindent\texttt{embedding}}\par\nopagebreak
+
+
+\noindent\textbf{提交内容：}实现一个继承 \texttt{torch.nn.Module} 的 \texttt{Embedding} 类，执行嵌入查询。实现应遵循 PyTorch 内置 \texttt{nn.Embedding} 的接口。建议接口如下：
+
+\begin{lstlisting}[numbers=none,language={}]
+def __init__(self, num_embeddings, embedding_dim, device=None, dtype=None)
+def forward(self, token_ids: torch.Tensor) -> torch.Tensor
+\end{lstlisting}
+\begin{itemize}
+  \item \texttt{num\_embeddings: int}：词表大小。
+  \item \texttt{embedding\_dim: int}：嵌入维度，即 $d_{\mathrm{model}}$。
+  \item \texttt{device: torch.device | None = None}：存储参数的设备。
+  \item \texttt{dtype: torch.dtype | None = None}：参数的数据类型。
+\end{itemize}
+
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+
+实现路径：\par\nopagebreak
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/blob/master/model/layers.py}} 中的 \texttt{Embedding} 类。
+
+该类继承 \texttt{torch.nn.Module}，使用 \texttt{torch.nn.init.trunc\_normal\_} 初始化权重，用查表的方式将 token ID 映射为给定长度的向量。
+
+\end{answer}
+
+% rmsnorm
+\Needspace{15\baselineskip}
+\subsubsection{均方根层归一化（1 分）}
+{\small \noindent\texttt{rmsnorm}}\par\nopagebreak
+
+
+\noindent\textbf{提交内容：}将 RMSNorm 实现为 \texttt{torch.nn.Module}。建议接口如下：
+
+\begin{lstlisting}[numbers=none,language={}]
+def __init__(self, d_model: int, eps: float = 1e-5, device=None, dtype=None)
+def forward(self, x: torch.Tensor) -> torch.Tensor
+\end{lstlisting}
+构造函数应接受：
+
+\begin{itemize}
+  \item \texttt{d\_model: int}：模型的隐藏维度。
+  \item \texttt{eps: float = 1e-5}：用于数值稳定的 $\epsilon$。
+  \item \texttt{device: torch.device | None = None}：存储参数的设备。
+  \item \texttt{dtype: torch.dtype | None = None}：参数的数据类型。
+\end{itemize}
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+
+实现路径：\par\nopagebreak
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/blob/master/model/layers.py}} 中的 \texttt{RMSNorm} 类。
+
+该类继承 \texttt{torch.nn.Module}，先将输入转换为 FP32，再做层级的 RMSNorm，最后转换回原来的数据类型输出。
+
+\end{answer}
+
+% positionwise_feedforward
+\Needspace{15\baselineskip}
+\subsubsection{实现逐位置前馈网络（2 分）}
+{\small \noindent\texttt{positionwise\_feedforward}}\par\nopagebreak
+
+
+\noindent\textbf{提交内容：}实现 SwiGLU 前馈网络，包含 SiLU 激活和门控线性单元。可以使用 \texttt{torch.sigmoid()} 计算 Sigmoid，以确保数值稳定。令 $d_{\mathrm{ff}}$ 约为 $\frac{8}{3}d_{\mathrm{model}}$，并取为 64 的倍数。
+
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+实现路径：\par\nopagebreak
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/blob/master/model/layers.py}} 中的 \texttt{SwiGLU} 类。
+
+该类接受 \texttt{d\_model}、\texttt{d\_ff}、\texttt{device=None}、\texttt{dtype=None} 四个初始化参数，其前向过程接受张量 $x$，将它映射到高维，经过激活函数与门控网络后映回原维度，最终返回同形状的张量。
+
+此外，为了方便后续消融实验，还在文件中实现了 \texttt{SiLU} 类，其相当于去掉门控网络的 SwiGLU。
+
+\end{answer}
+
+% rope
+\Needspace{15\baselineskip}
+\subsubsection{实现旋转位置嵌入（2 分）}
+{\small \noindent\texttt{rope}}\par\nopagebreak
+
+
+\noindent\textbf{提交内容：}实现 \texttt{RotaryPositionalEmbedding} 类，其建议接口为：
+
+\begin{lstlisting}[numbers=none,language={}]
+def __init__(self, theta: float, d_k: int, max_seq_len: int, device=None)
+def forward(self, x: torch.Tensor, token_positions: torch.Tensor) -> torch.Tensor
+\end{lstlisting}
+\begin{itemize}
+  \item \texttt{theta: float}：上述 RoPE 的 $\Theta$。
+  \item \texttt{d\_k: int}：查询和键向量的维度。
+  \item \texttt{max\_seq\_len: int}：支持的最大序列长度。
+  \item \texttt{device: torch.device | None = None}：存储缓冲区的设备。
+\end{itemize}
+
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+实现路径：\par\nopagebreak
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/blob/master/model/layers.py}} 中的 \texttt{ROPE} 类。
+\par 该类接受上述 4 个初始化参数，对传入张量的指定维做位置编码。
+
+\end{answer}
+
+% softmax
+\Needspace{8\baselineskip}
+\subsubsection{实现 softmax（1 分）}
+{\small \noindent\texttt{softmax}}\par\nopagebreak
+
+
+\noindent\textbf{提交内容：}编写一个函数，接受张量以及维度 $i$，沿第 $i$ 维应用 $\operatorname{softmax}$，返回相同形状、沿该维度归一化的张量。计算前减去最大值，以保证数值稳定性。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+实现路径：\par\nopagebreak
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/blob/master/model/layers.py}} 中的 \texttt{softmax()} 函数。
+
+除了要求的接口，该函数还接受一个默认值为 $1$ 的温度参数，能执行带温度的 $\operatorname{softmax}$，为后续模型解码的实现提供接口。
+
+\end{answer}
+
+% scaled_dot_product_attention
+\Needspace{15\baselineskip}
+\subsubsection{实现缩放点积注意力（5 分）}
+{\small \noindent\texttt{scaled\_dot\_product\_attention}}\par\nopagebreak
+
+
+\noindent\textbf{提交内容：}实现缩放点积注意力函数。查询和键的形状为 \texttt{(batch\_size, ..., seq\_len, d\_k)}，值的形状为 \texttt{(batch\_size, ..., seq\_len, d\_v)}，输出形状为 \texttt{(batch\_size, ..., seq\_len, d\_v)}。应支持任意额外批次维度。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+实现路径：\par\nopagebreak
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/blob/master/model/layers.py}} 中的 \texttt{attention()} 函数。
+
+该函数还会接受一个掩码，只会对注意力矩阵中掩码位置为 \texttt{True} 的元素做 $\operatorname{softmax}$，掩码位置为 \texttt{False} 的元素将被屏蔽。
+
+
+\end{answer}
+
+% multihead_self_attention
+\Needspace{15\baselineskip}
+\subsubsection{实现因果多头自注意力（5 分）}
+{\small \noindent\texttt{multihead\_self\_attention}}\par\nopagebreak
+
+
+\noindent\textbf{提交内容：}将因果多头自注意力实现为 \texttt{torch.nn.Module}。实现至少应接受以下参数：
+
+\begin{itemize}
+  \item \texttt{d\_model: int}：Transformer 块输入的维度。
+  \item \texttt{num\_heads: int}：多头自注意力的头数。
+\end{itemize}
+
+遵循 A. Vaswani 等人 [8]，令 $d_k=d_v=d_{\mathrm{model}}/h$。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+实现路径：\par\nopagebreak
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/blob/master/model/layers.py}} 中的 \texttt{MHA} 类。
+
+该类构造时除了给定接口还会接受一个位置编码对象。这样，一个位置编码对象能传给多个注意力层复用，避免了创建多个位置编码对象占据显存。
+
+前向计算时，会将 QKV 投影放在一起做，用一次矩阵乘法计算三组投影，以便更好地利用 GPU 性能。
+
+\end{answer}
+
+% transformer_block
+\Needspace{18\baselineskip}
+\subsubsection{实现 Transformer 块（3 分）}
+{\small \noindent\texttt{transformer\_block}}\par\nopagebreak
+
+实现第 3.4 节和图 2 中的预归一化 Transformer 块，至少接受以下参数：
+
+\begin{itemize}
+  \item \texttt{d\_model: int}：Transformer 块输入的维度。
+  \item \texttt{num\_heads: int}：多头自注意力的头数。
+  \item \texttt{d\_ff: int}：逐位置前馈网络中间层的维度。
+\end{itemize}
+
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+实现路径：\par\nopagebreak
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/blob/master/model/transformer.py}}\par\nopagebreak
+\noindent \texttt{transformer} 类。
+
+除了传入给定参数与前面提到的位置编码对象，该类构造时还会接受下述参数：
+\begin{itemize}
+    \item \texttt{norm\_mode: str}，决定 Transformer 块中的归一化方式（Pre-Norm、Post-Norm 或无归一化），对应取值为 \texttt{"ahead"}、\texttt{"back"}、\texttt{"no"}。
+    \item \texttt{ffn: str}，决定 Transformer 块中的 FFN 类型（SwiGLU 或 SiLU），对应取值为 \texttt{"swiglu"}、\texttt{"silu"}。
+\end{itemize}
+
+这两个参数是为了方便后面对归一化和 FFN 层的消融实验而设立的。
+
+\end{answer}
+
+% transformer_lm
+\Needspace{15\baselineskip}
+\subsubsection{实现 Transformer 语言模型（3 分）}
+{\small \noindent\texttt{transformer\_lm}}\par\nopagebreak
+
+
+\noindent\textbf{提交内容：}将以上组件组合成完整的 Transformer 语言模型。除 Transformer 块所需的参数外，还应接受：
+
+\begin{itemize}
+  \item \texttt{vocab\_size: int}：词表大小，用于确定 token 嵌入矩阵的维度。
+  \item \texttt{context\_length: int}：最大上下文长度，用于确定 RoPE 正弦和余弦缓冲区的维度。
+  \item \texttt{num\_layers: int}：Transformer 块的数量。
+\end{itemize}
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+实现路径：\par\nopagebreak
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/blob/master/model/transformer.py}}\par\nopagebreak
+\noindent \texttt{LanguageModel} 类。
+
+
+该类将接收 token ID 组成的序列，返回相应的 logits：
+\[
+\text{IDs}\to\text{Embedding}\to
+  \text{Transformer Block * num\_layers}
+  \to\text{RMSNorm}\to\text{LM Head}\to\text{logits}
+\]
+\end{answer}
+
+\clearpage
+% 只切换本题。将下一行定义后的 false 改为 true 即可排印修订后的逐项推导。
+\newif\ifOriginalAccounting
+\OriginalAccountingfalse
+\ifOriginalAccounting
+% transformer_accounting
+\subsubsection{Transformer 资源核算（5 分）}
+{\small\noindent\texttt{transformer\_accounting}}\par\nopagebreak
+
+\noindent\textbf{(a)} 考虑一个采用本作业架构、规模与 GPT-2 XL 相同的模型：$\texttt{vocab\_size}=50{,}257$，$\texttt{context\_length}=1{,}024$，$\texttt{num\_layers}=48$，$d_{\mathrm{model}}=1{,}600$，$\texttt{num\_heads}=25$，$d_{\mathrm{ff}}=4{,}288$（最接近 $\tfrac83\times1{,}600$ 的 64 的倍数）。模型有多少参数？若使用单精度浮点数，仅加载模型参数需要多少内存？
+
+\noindent\textbf{提交内容：}用一到两句话回答。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+由题，记词表大小为 $V=50{,}257$，模型维度为 $d=1{,}600$，前馈网络中间维度为 $f=4{,}288$，Transformer 块数为 $L=48$。按权重的存储形状逐项统计：
+\begin{itemize}
+    \item 嵌入层：一个 $V\times d$ 的词嵌入矩阵。
+    \item Transformer 块：共 $48$ 个，每块包含：
+    \begin{itemize}
+        \item RMSNorm：两个长度为 $d$ 的缩放向量，各含 $1{,}600$ 个参数。
+        \item 注意力层：一个融合 QKV 的投影矩阵（$3d\times d$）和一个拼接后的输出投影矩阵（$d\times d$）。
+        \item SwiGLU 层：门控投影与上投影各一个（$f\times d$），下投影一个（$d\times f$）。
+    \end{itemize}
+    \item 额外的 RMSNorm 层：一个长度为 $d$ 的缩放向量。
+    \item 尾部投影矩阵：形状为 $V\times d$，与词嵌入矩阵不共享权重。
+\end{itemize}
+求和得，模型的参数量为
+\[
+\begin{aligned}
+ P &= Vd + L(2d+4d^2+3df)+d+Vd\\
+   &= 2\times80{,}411{,}200+48\times30{,}825{,}600+1{,}600\\
+   &= 1{,}640{,}452{,}800.
+\end{aligned}
+\]
+若每个参数用 FP32 存储，共需要 $1{,}640{,}452{,}800\times4=6{,}561{,}811{,}200$ 字节，约为 $6.56~\mathrm{GB}$（$6.11~\mathrm{GiB}$）。
+
+\end{answer}
+\Needspace{10\baselineskip}
+\noindent\textbf{(b)} 列出该模型前向传播所需的矩阵乘法，并计算总 FLOPs。假设序列长度等于 \texttt{context\_length}。
+
+\noindent\textbf{提交内容：}矩阵乘法列表及简要说明，以及总 FLOPs。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+由题，单条序列长度 $T=1{,}024$，注意力头数 $h=25$，每头维度 $d_h=d/h=64$。矩阵相乘 $(m,n)\cdot(n,p)$ 计 $2mnp$ FLOPs，因果注意力按完整矩阵计算。
+\begin{itemize}
+    \item 嵌入层：直接查表，无矩阵乘法。
+    \item Transformer 块：共 $48$ 个，每块计算如下。
+    \begin{itemize}
+        \item 两个 RMSNorm 层均无矩阵乘法。
+        \item 注意力层：
+        \begin{itemize}
+            \item 融合 QKV 投影：$(T,d)\cdot(d,3d)$，需 $6Td^2$ FLOPs。
+            \item 每个注意力头先计算 $QK^\top$，即 $(T,d_h)\cdot(d_h,T)$，再将注意力权重 $A$ 与值矩阵 $V$ 相乘，即 $(T,T)\cdot(T,d_h)$。每头共需 $4T^2d_h$ FLOPs，全部 $25$ 个头共需 $4T^2d$ FLOPs。
+            \item 拼接后投影：$(T,d)\cdot(d,d)$，需 $2Td^2$ FLOPs。
+        \end{itemize}
+        注意力层共计 $8Td^2+4T^2d=27{,}682{,}406{,}400$ FLOPs。
+        \item SwiGLU 层：上投影与门控投影均为 $(T,d)\cdot(d,f)$，下投影为 $(T,f)\cdot(f,d)$，共计 $6Tdf=42{,}152{,}755{,}200$ FLOPs。
+    \end{itemize}
+    \item 额外的 RMSNorm 层无矩阵乘法。RoPE、softmax 和逐元素运算也不计入。
+    \item 尾部投影矩阵：$(T,d)\cdot(d,V)$，需 $2TdV=164{,}682{,}137{,}600$ FLOPs。
+\end{itemize}
+一次前向传播的矩阵乘法共计
+\[
+\begin{aligned}
+ F &= L(8Td^2+4T^2d+6Tdf)+2TdV\\
+   &= 48\times(27{,}682{,}406{,}400+42{,}152{,}755{,}200)+164{,}682{,}137{,}600\\
+   &= 3{,}516{,}769{,}894{,}400~\mathrm{FLOPs}\approx3.517~\mathrm{TFLOPs}.
+\end{aligned}
+\]
+
+\end{answer}
+\Needspace{10\baselineskip}
+\noindent\textbf{(c)} 哪些部分需要的 FLOPs 最多？
+
+\noindent\textbf{提交内容：}用一到两句话回答。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+由前一题知，模型中的 Transformer 块合计占总 FLOPs 的 $95.32\%$。其中 FFN 的计算量最大，占全模型的 $57.53\%$，多头自注意力占 $37.78\%$。
+
+\end{answer}
+\Needspace{10\baselineskip}
+\noindent\textbf{(d)} 对 GPT-2 Small（12 层、$d_{\mathrm{model}}=768$、12 个头）、Medium（24 层、$d_{\mathrm{model}}=1{,}024$、16 个头）和 Large（36 层、$d_{\mathrm{model}}=1{,}280$、20 个头）重复分析。随着模型规模变化，各组件的 FLOPs 比例如何增减？
+
+\noindent\textbf{提交内容：}每种模型各组件的 FLOPs 占比，以及一到两句解释。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+固定 $T=1{,}024$、$V=50{,}257$，将 $f$ 取为最接近 $\tfrac83d$ 的 64 的倍数。将各项计算量分别除以总量 $F$，按注意力投影、$QK^\top$ 与 $AV$、FFN、输出头的顺序，得到
+\[
+ \frac{1}{F}\bigl(8LTd^2,\ 4LT^2d,\ 6LTdf,\ 2TdV\bigr).
+\]
+\begin{itemize}
+    \item GPT-2 Small（$f=2{,}048$）：共 $291.65$ GFLOPs，占比分别为 $19.88\%$、$13.25\%$、$39.76\%$、$27.10\%$。
+    \item GPT-2 Medium（$f=2{,}752$）：共 $830.17$ GFLOPs，占比分别为 $24.83\%$、$12.42\%$、$50.05\%$、$12.70\%$。
+    \item GPT-2 Large（$f=3{,}392$）：共 $1{,}768.53$ GFLOPs，占比分别为 $27.32\%$、$10.93\%$、$54.30\%$、$7.45\%$。
+\end{itemize}
+随模型加宽，注意力投影与 FFN 的计算量近似按 $d^2$ 增长，占比上升，而 $QK^\top$ 与 $AV$ 在每块内仅随 $d$ 线性增长，占比下降。输出头只计算一次，随层数增加，其占比进一步下降。
+\end{answer}
+\Needspace{10\baselineskip}
+\noindent\textbf{(e)} 将 GPT-2 XL 的上下文长度增加到 16,384，前向传播 FLOPs 和各组件的相对占比会如何变化？
+
+\noindent\textbf{提交内容：}用一到两句话回答。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+上下文长度增加到原来的 $16$ 倍，$QK^\top$ 与 $AV$ 的计算量增至原来的 $256$ 倍，其余矩阵乘法增至原来的 $16$ 倍，故
+\[
+\begin{aligned}
+F' &= 16(F-4LT^2d)+256\cdot4LT^2d\\
+   &= 133{,}577{,}729{,}638{,}400~\mathrm{FLOPs}\approx37.98F.
+\end{aligned}
+\]
+注意力投影、$QK^\top$ 与 $AV$、FFN、输出头的占比分别变为 $12.06\%$、$61.73\%$、$24.24\%$ 和 $1.97\%$，其中注意力整体占比由 $37.78\%$ 升至 $73.79\%$。
+\end{answer}
+
+\else
+% transformer_accounting
+\subsubsection{Transformer 资源核算（5 分）}
+{\small\noindent\texttt{transformer\_accounting}}\par\nopagebreak
+
+\noindent\textbf{(a)} 考虑一个采用本作业架构、规模与 GPT-2 XL 相同的模型：$\texttt{vocab\_size}=50{,}257$，$\texttt{context\_length}=1{,}024$，$\texttt{num\_layers}=48$，$d_{\mathrm{model}}=1{,}600$，$\texttt{num\_heads}=25$，$d_{\mathrm{ff}}=4{,}288$（最接近 $\tfrac83\times1{,}600$ 的 64 的倍数）。模型有多少参数？若使用单精度浮点数，仅加载模型参数需要多少内存？
+
+\noindent\textbf{提交内容：}用一到两句话回答。
+
+\begin{answer}
+如下表，模型共含 \textbf{1,640,452,800} 个参数。用 FP32 存储，需要$ 4 \times 1,640,452,800 = \textbf{6,561,811,200 字节}$，约为 6.56 GB。
+\begin{center}\small\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
+\toprule
+组件 & 矩阵形状 & 数量 & 参数量\\
+\midrule
+词嵌入 & $(50257, 1600)$ & 1 & 80,411,200\\
+块内 RMSNorm & $(1600,)$ & 96 & 153,600\\
+QKV 投影 & $(3\times1600, 1600)$ & 48 & 368,640,000\\
+注意力输出投影 & $(1600, 1600)$ & 48 & 122,880,000\\
+SwiGLU 上投影与门控 & $(4288, 1600)$ & 96 & 658,636,800\\
+SwiGLU 下投影 & $(1600, 4288)$ & 48 & 329,318,400\\
+末层 RMSNorm & $(1600,)$ & 1 & 1,600\\
+语言模型输出头 & $(50257, 1600)$ & 1 & 80,411,200\\
+\midrule
+合计 &&& \textbf{1,640,452,800}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\end{answer}
+\noindent\textbf{(b)} 列出该模型前向传播所需的矩阵乘法，并计算总 FLOPs。假设序列长度等于 \texttt{context\_length}。
+
+\noindent\textbf{提交内容：}矩阵乘法列表及简要说明，以及总 FLOPs。
+
+\begin{answer}
+矩阵乘法列表统计如下：
+\begin{center}\small\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
+\toprule
+项目 & 矩阵乘法 & 次数 & 合计（GFLOPs）\\
+\midrule
+融合 QKV 投影 & $(1024, 1600){@}(1600,3\times 1600)$ & 48 & 754.975\\
+计算注意力矩阵 $QK^\top$ & $(1024,64)@(64,1024)$ & 1,200 & 161.061\\
+注意力加权求和 $AV$ & $(1024,1024)@(1024,64)$ & 1,200 & 161.061\\
+多头拼接后投影 & $(1024,1600)@(1600,1600)$ & 48 & 251.658\\
+上投影与门控投影 & $(1024,1600)@(1600,4288)$ & 96 & 1,348.888\\
+下投影 & $(1024,4288)@(4288,1600)$ & 48 & 674.444\\
+输出头 & $(1024,1600)@(1600,50257)$ & 1 & 164.682\\
+\midrule
+合计&&& \textbf{3,516.770}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+$(a,b) @(b,c)$的乘法运算，共进行$abc$次乘加运算，总FLOPS为$2abc$。
+据此计算得一次前向传播的总 FLOPS 为
+$3{,}516{,}769{,}894{,}400$ FLOPs，约为 $3{,}516$ GFLOPS。
+\end{answer}
+\clearpage
+\noindent\textbf{(c)} 哪些部分需要的 FLOPs 最多？
+
+\noindent\textbf{提交内容：}用一到两句话回答。
+
+\begin{answer}
+由前一题知，前馈网络开销最大，约占总量的 $57.53\%$。
+
+\end{answer}
+\noindent\textbf{(d)} 对 GPT-2 Small（12 层、$d_{\mathrm{model}}=768$、12 个头）、Medium（24 层、$d_{\mathrm{model}}=1{,}024$、16 个头）和 Large（36 层、$d_{\mathrm{model}}=1{,}280$、20 个头）重复分析。随着模型规模变化，各组件的 FLOPs 比例如何增减？
+
+\noindent\textbf{提交内容：}每种模型各组件的 FLOPs 占比，以及一到两句解释。
+
+\begin{answer}
+保持词表大小、序列长度不变，将 $d_{\mathrm{ff}}$ 取为最接近 $\tfrac83 d_{\mathrm{model}}$ 的 64 的倍数。计算如下：
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+模型 & $d_{\mathrm{ff}}$  & 注意力 & FFN & 输出头\\
+\midrule
+Small & 2,048  & 33.14\% & 39.76\% & 27.10\%\\
+Medium & 2,752  & 37.25\% & 50.05\% & 12.70\%\\
+Large & 3,392  & 38.25\% & 54.30\% & 7.45\%\\
+XL & 4,288  & 37.78\% & 57.53\% & 4.68\%\\
+\bottomrule
+\end{tabular*}
+\end{center}
+随着层数和宽度增加，FFN的计算随$d_{\mathrm{model}}$平方增长，故其占比上升；输出头仅计算一次，占比下降。
+注意力投影的计算随$d_{\mathrm{model}}$平方增长，注意力矩阵的计算则随$d_{\mathrm{model}}$线性增长，慢于FFN层的平方增长，因而注意力的整体占比先升高后略有下降。
+\end{answer}
+\noindent\textbf{(e)} 将 GPT-2 XL 的上下文长度增加到 16,384，前向传播 FLOPs 和各组件的相对占比会如何变化？
+
+\noindent\textbf{提交内容：}用一到两句话回答。
+
+\begin{answer}
+上下文长度增加到原来的 16 倍后，单条序列的前向计算量增至约 \textbf{133.58 TFLOPs}，为原来的 \textbf{37.98 倍}。
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+序列长度 & TFLOPs & 注意力 & FFN & 输出头\\
+\midrule
+1,024 & 3.5168 & 37.78\% & 57.53\% & 4.68\%\\
+16,384 & 133.5777 & 73.79\% & 24.24\% & 1.97\%\\
+\bottomrule
+\end{tabular*}
+\end{center}
+注意力计算随上下文长度平方增加，由表可见注意力整体占比由 $37.78\%$ 升至 $73.79\%$，超过前馈网络。
+\end{answer}
+
+\fi
+\endgroup
+
+\Needspace{12\baselineskip}
+\begingroup
+\setlist[itemize]{itemsep=1pt,topsep=3pt}
+\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=5pt,belowskip=5pt}
+\subsection{损失函数与优化器}
+
+% cross_entropy
+\Needspace{8\baselineskip}
+\subsubsection{实现交叉熵（1 分）}
+{\small \noindent\texttt{cross\_entropy}}\par\nopagebreak
+
+\noindent\textbf{提交内容：}编写一个计算交叉熵损失的函数，接收预测 logits（$o_i$）和目标（$x_{i+1}$），计算\[\ell_i=-\log\operatorname{softmax}(o_i)[x_{i+1}].\]
+
+函数应做到：
+
+\begin{itemize}
+  \item 减去最大的元素，以保证数值稳定。
+  \item 尽可能将 $\log$ 与 $\exp$ 抵消。
+  \item 支持任意额外批次维度，并返回整个批次上的平均值。与第 3.2 节一样，假定类似批次的维度都位于词表大小维度之前。
+\end{itemize}
+
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+
+实现路径：\par\nopagebreak
+
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/blob/master/model/loss.py}} 中的 \texttt{cross\_entropy()} 函数。
+
+
+\end{answer}
+
+% learning_rate_tuning
+\Needspace{8\baselineskip}
+\subsubsection{调整学习率（1 分）}
+{\small \noindent\texttt{learning\_rate\_tuning}}\par\nopagebreak
+
+\begin{lstlisting}[numbers=none,language={}]
+weights = torch.nn.Parameter(5 * torch.randn((10, 10)))
+opt = SGD([weights], lr=1)
+for t in range(100):
+    opt.zero_grad()
+    loss = (weights**2).mean()
+    print(loss.cpu().item())
+    loss.backward()
+    opt.step()
+\end{lstlisting}
+我们将看到，学习率是对训练影响最大的超参数之一。先在上述小例子中观察这一点：分别将学习率改为 $10^1$、$10^2$ 和 $10^3$，只训练 10 次迭代。每个学习率下的损失如何变化？下降更快、更慢，还是发散（即在训练过程中增大）？
+
+\noindent\textbf{提交内容：}用一到两句话描述观察到的行为。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+初始损失为 24.936，10 次迭代后，学习率为 1、10、100、1000 时的损失分别为 20.635、3.351、$3.47\times10^{-23}$和 $2.31\times10^{18}$。
+可见，学习率较小时 loss 下降较慢，而学习率较大时 loss 下降较快，但学习率过大时 loss 可能发散。
+
+\end{answer}
+
+% adamw
+\Needspace{8\baselineskip}
+\subsubsection{实现 AdamW（2 分）}
+{\small \noindent\texttt{adamw}}\par\nopagebreak
+
+\noindent\textbf{提交内容：}将 AdamW 优化器实现为 \texttt{torch.optim.Optimizer} 的子类。类的 \texttt{\_\_init\_\_} 应接收学习率 $\alpha$，以及 $\beta$、$\epsilon$ 和 $\lambda$ 超参数。为便于保存状态，\texttt{Optimizer} 基类提供了字典 \texttt{self.state}，将 \texttt{nn.Parameter} 对象映射到保存该参数所需信息的字典（对 AdamW 而言，即矩估计）。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+
+实现路径：\par\nopagebreak
+
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/blob/master/model/optimizer.py}} 中的 \texttt{AdamW} 类。
+该类为 \texttt{torch.optim.Optimizer} 的子类，实现的构造函数将模型权重与参数传给基类构造函数初始化；实现的 \texttt{step()} 方法按算法更新模型参数。
+
+\end{answer}
+
+% adamw_accounting
+\Needspace{8\baselineskip}
+\subsubsection{使用 AdamW 训练的资源核算（2 分）}
+{\small \noindent\texttt{adamw\_accounting}}\par\nopagebreak
+
+计算运行 AdamW 需要多少内存和计算量。假设所有张量都使用 \texttt{float32}。
+
+\Needspace{5\baselineskip}
+\noindent\textbf{(a)} 运行 AdamW 需要多少峰值内存？将答案分解为参数、激活值、梯度和优化器状态的内存用量。用 \texttt{batch\_size} 以及模型超参数 \texttt{vocab\_size}、\texttt{context\_length}、\texttt{num\_layers}、\texttt{d\_model}、\texttt{num\_heads} 表示。假设 $d_{\mathrm{ff}}=\frac{8}{3}d_{\mathrm{model}}$。
+
+为简化计算，激活值内存只考虑以下组件：
+
+\begin{itemize}
+  \item Transformer 块：RMSNorm；多头自注意力子层中的 QKV 投影、$QK^\top$ 矩阵乘法、$\operatorname{softmax}$、值的加权和、输出投影；逐位置前馈网络（SwiGLU）中的 $W_1$、$W_2$、门控分支上的 SiLU、逐元素乘积、$W_3$。
+  \item 最后的 RMSNorm。
+  \item 输出嵌入。
+  \item logits 上的交叉熵。
+\end{itemize}
+
+\noindent\textbf{提交内容：}参数、激活值、梯度和优化器状态各自的代数表达式，以及总量。
+
+\begin{answer}
+类似于1.2.11(a)中的计算，得：
+\[
+\begin{aligned}
+\text{参数个数}
+ &= 2\,\texttt{vocab\_size}\cdot d_{\mathrm{model}}+d_{\mathrm{model}}\\
+ &\quad +\texttt{num\_layers}\cdot(2d_{\mathrm{model}}+12d_{\mathrm{model}}^2).
+\end{aligned}
+\]
+
+\[
+\begin{aligned}
+\text{激活值个数}
+ &=\texttt{batch\_size}\cdot\texttt{context\_length}\\
+ &\quad\times\Bigl[\texttt{num\_layers}\cdot\Bigl(\tfrac{56}{3}d_{\mathrm{model}}
+ +2\,\texttt{num\_heads}\cdot\texttt{context\_length}\Bigr)\\
+ &\qquad\quad +d_{\mathrm{model}}+2\,\texttt{vocab\_size}\Bigr].
+\end{aligned}
+\]
+每个参数对应一个梯度和两个矩估计，故有：
+\[
+\begin{aligned}
+\text{梯度个数}
+ &= 2\,\texttt{vocab\_size}\cdot d_{\mathrm{model}}+d_{\mathrm{model}}\\
+ &\quad +\texttt{num\_layers}\cdot(2d_{\mathrm{model}}+12d_{\mathrm{model}}^2).
+ \end{aligned}
+\]
+\[
+\begin{aligned}
+\text{优化器状态个数}
+ &= 4\,\texttt{vocab\_size}\cdot d_{\mathrm{model}}+2d_{\mathrm{model}}\\
+ &\quad +2\texttt{num\_layers}\cdot(2d_{\mathrm{model}}+12d_{\mathrm{model}}^2).
+\end{aligned}
+\]
+用 FP32 存储，有：
+\[
+\begin{aligned}
+\text{参数内存}  &= 8\,\texttt{vocab\_size}\cdot d_{\mathrm{model}}+4d_{\mathrm{model}}\\
+ &\quad +4\texttt{num\_layers}\cdot(2d_{\mathrm{model}}+12d_{\mathrm{model}}^2).\\
+\text{激活值内存} &=4\texttt{batch\_size}\cdot\texttt{context\_length}\\
+ &\quad\times\Bigl[\texttt{num\_layers}\cdot\Bigl(\tfrac{56}{3}d_{\mathrm{model}}
+ +2\,\texttt{num\_heads}\cdot\texttt{context\_length}\Bigr)\\
+ &\qquad\quad +d_{\mathrm{model}}+2\,\texttt{vocab\_size}\Bigr].\\
+\text{梯度内存} &= 8\,\texttt{vocab\_size}\cdot d_{\mathrm{model}}+4d_{\mathrm{model}}\\
+ &\quad +4\texttt{num\_layers}\cdot(2d_{\mathrm{model}}+12d_{\mathrm{model}}^2).\\
+\text{优化器状态内存}  &= 16\,\texttt{vocab\_size}\cdot d_{\mathrm{model}}+8d_{\mathrm{model}}\\
+ &\quad +8\texttt{num\_layers}\cdot(2d_{\mathrm{model}}+12d_{\mathrm{model}}^2).\\
+ \end{aligned}
+\]
+求和得：
+\[
+\begin{aligned}
+\text{峰值内存} &=16 \bigl[ 2\,\texttt{vocab\_size}\cdot d_{\mathrm{model}}+d_{\mathrm{model}}\\
+ &\quad +\texttt{num\_layers}\cdot(2d_{\mathrm{model}}+12d_{\mathrm{model}}^2) \bigr] + 4\texttt{batch\_size}\cdot\texttt{context\_length}\\
+ &\quad\times\Bigl[\texttt{num\_layers}\cdot\Bigl(\tfrac{56}{3}d_{\mathrm{model}}
+ +2\,\texttt{num\_heads}\cdot\texttt{context\_length}\Bigr)\\
+ &\qquad\quad +d_{\mathrm{model}}+2\,\texttt{vocab\_size}\Bigr].
+\end{aligned}
+\]
+\end{answer}
+
+\Needspace{5\baselineskip}
+\noindent\textbf{(b)} 将上面的答案用于 GPT-2 XL 规模的模型，得到只依赖 \texttt{batch\_size} 的表达式。在 80 GB 内存中，最多能使用多大的批次？
+
+\noindent\textbf{提交内容：}形如 $a\cdot\texttt{batch\_size}+b$ 的表达式，其中 $a,b$ 为具体数值，以及最大批次大小。
+
+\begin{answer}
+代入 GPT-2 XL 的各项参数得：
+
+\[
+\begin{aligned}
+\text{峰值内存}
+ &=16{,}356{,}614{,}144\times\texttt{batch\_size}\\
+ &\quad+2\times6{,}542{,}150{,}400+13{,}084{,}300{,}800\\
+ &=16{,}356{,}614{,}144\times\texttt{batch\_size}+26{,}168{,}601{,}600\quad\text{字节}.
+\end{aligned}
+\]
+最大内存为 $80~\mathrm{GB}=80\times10^9$ 字节计，则最大批次大小为
+\[
+\left\lfloor\frac{80\times10^9-26{,}168{,}601{,}600}{16{,}356{,}614{,}144}\right\rfloor
+=\lfloor3.2911\ldots\rfloor= 3.
+\]
+\end{answer}
+\Needspace{5\baselineskip}
+\noindent\textbf{(c)} AdamW 执行一步更新需要多少 FLOPs？
+
+\noindent\textbf{提交内容：}一个代数表达式及简要理由。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+忽略各参数张量共用的标量计算，乘、加、减、除和平方根各计 1 次浮点运算。对每个参数，
+权重衰减需 1 次，一、二阶矩更新分别需 3 次和 4 次，权重更新需 5 次。
+
+\[
+\begin{aligned}
+\text{总FLOPS}
+&= \text{参数个数} \times (1 + 3 + 4 + 5)\\
+&= 26\,\texttt{vocab\_size}\cdot d_{\mathrm{model}}+13d_{\mathrm{model}}\\
+ &\quad +13\texttt{num\_layers}\cdot(2d_{\mathrm{model}}+12d_{\mathrm{model}}^2).
+\end{aligned}
+\]
+\end{answer}
+\Needspace{5\baselineskip}
+\noindent\textbf{(d)} 模型 FLOPs 利用率（MFU）定义为实际吞吐量（每秒 token 数）相对于硬件理论峰值 FLOP 吞吐量的比率 [A. Chowdhery 等人，2022]。NVIDIA H100 GPU 的“\texttt{float32}”运算（实际是 TensorFloat-32，事实上相当于“\texttt{bfloat19}”）理论峰值为 495~teraFLOP/s。假设能达到 50\% MFU，在单张 H100 上以批次大小 1,024 训练 GPT-2 XL 共 400K 步，需要多长时间？按照 J. Kaplan 等人 [25] 和 J. Hoffmann 等人 [26]，假设反向传播 FLOPs 是前向传播的两倍。
+
+\noindent\textbf{提交内容：}所需训练小时数及简要理由。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+
+由 1.2.11(b)知，一次前向传播共需 $3{,}516{,}769{,}894{,}400~\mathrm{FLOPs}\approx3.5~\mathrm{TFLOPs}$。
+\par 故前向传播共需要 $\dfrac{1{,}024\times3.5\times400{,}000}{495\times50\%}\mathrm{s}\approx5{,}792{,}323~\mathrm{s}\approx1{,}608.98~\mathrm{h}$。
+\par 算上反向传播的 2 倍时间，共约 $1{,}608.98~\mathrm{h} \times 3 = 4{,}826.94~\mathrm{h}$。
+
+\end{answer}
+
+% learning_rate_schedule
+\Needspace{8\baselineskip}
+\subsubsection{实现带预热的余弦学习率调度（1 分）}
+{\small \noindent\texttt{learning\_rate\_schedule}}\par\nopagebreak
+
+编写一个函数，接收 $t$、$\alpha_{\max}$、$\alpha_{\min}$、$T_w$ 和 $T_c$，按照上述调度返回学习率 $\alpha_t$。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/blob/master/model/optimizer.py}} 中的 \texttt{learning\_rate\_schedule()} 函数。
+\end{answer}
+
+% gradient_clipping
+\Needspace{8\baselineskip}
+\subsubsection{实现梯度裁剪（1 分）}
+{\small \noindent\texttt{gradient\_clipping}}\par\nopagebreak
+
+编写梯度裁剪函数，接收参数列表和最大 $\ell_2$ 范数，原地修改每个参数的梯度。使用 $\epsilon=10^{-6}$（PyTorch 默认值）。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/blob/master/model/optimizer.py}} 中的 \texttt{gradient\_clipping()} 函数。
+\end{answer}
+
+\Needspace{12\baselineskip}
+\subsection{训练循环与文本生成}
+
+% data_loading
+\Needspace{8\baselineskip}
+\subsubsection{实现数据加载（2 分）}
+{\small \noindent\texttt{data\_loading}}\par\nopagebreak
+
+\noindent\textbf{提交内容：}编写一个函数，接收 NumPy 数组 $x$（包含 token ID 的整数数组）、\texttt{batch\_size}、\texttt{context\_length} 和 PyTorch 设备字符串（如 \texttt{'cpu'} 或 \texttt{'cuda:0'}），返回一对张量：采样得到的输入序列及对应的下一个 token 目标。
+
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/blob/master/model/train_tools.py}} 中的 \texttt{data\_loader()} 函数。
+
+为了保证训练可复现，除了文档要求的输入，函数还可以接受一个随机数生成器对象并用它采样数据。
+
+\end{answer}
+
+% checkpointing
+\Needspace{8\baselineskip}
+\subsubsection{实现模型检查点（1 分）}
+{\small \noindent\texttt{checkpointing}}\par\nopagebreak
+
+实现两个函数以保存和加载检查点：
+
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/blob/master/model/train_tools.py}} 中的 \texttt{save\_checkpoint()} 和 \texttt{load\_checkpoint()} 函数。
+
+除了文档要求的参数，两个函数还会存储/加载模型训练时用来加载数据的随机数生成器对象的状态，以便从检查点加载的训练过程也可复现。
+
+\end{answer}
+
+% training_together
+\Needspace{8\baselineskip}
+\subsubsection{整合各个组件（4 分）}
+{\small \noindent\texttt{training\_together}}\par\nopagebreak
+
+\noindent\textbf{提交内容：}编写一个脚本，运行训练循环，在用户提供的输入上训练模型。建议至少支持：
+
+\begin{itemize}
+  \item 配置和控制模型及优化器的各种超参数。
+  \item 使用 \texttt{np.memmap} 高效加载大型训练集和验证集，节约内存。
+  \item 将检查点序列化到用户指定的路径。
+  \item 定期记录训练和验证表现，例如输出到控制台和／或 Weights and Biases 等外部服务。
+\end{itemize}
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+实现路径：\par\nopagebreak
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/blob/master/model/train_model.py}}
+
+训练脚本主要实现了下述功能：
+\begin{itemize}
+ \item 主函数从命令行接受训练参数，主要是模型训练配置文件路径、训练设备、训练数据类型、数据集路径、保存路径、随机数种子等，读取配置文件中的各项参数，并将所有参数传给 \texttt{train\_model()} 函数。
+ \item 实现了 \texttt{train\_model()} 函数，它将执行整个训练循环：
+    \begin{itemize}
+        \item 用 \texttt{mmap} 方式加载数据集以节省内存空间。
+        \item 创建模型与优化器对象，用给定的随机数种子（若有）初始化权重，加载检查点（若有）。
+ \item 调用 \texttt{data\_loader()} 用给定的随机数种子（若有）抽取数据与标签，调用 \texttt{LanguageModel} 对象做前向计算，调用 \texttt{cross\_entropy()} 算出 loss，用 \texttt{backward()} 反向传播更新梯度，调用 \texttt{grad\_clip()} 裁剪梯度（如有），调用 \texttt{lr\_schedule()} 更新学习率，最后用优化器 \texttt{step()} 方法更新参数。
+        \item 循环前述过程，直到达到指定步数，保存最后结果为 \texttt{last.pt}；期间，每 500 步用固定的验证集数据评估模型，若 loss 降至新低，就保存该检查点为 \texttt{best.pt}。
+        \item 打印训练配置、训练进度、每步的损失作为训练日志的一部分。
+    \end{itemize}
+\end{itemize}
+\end{answer}
+
+% decoding
+\Needspace{8\baselineskip}
+\subsubsection{解码（3 分）}
+{\small \noindent\texttt{decoding}}\par\nopagebreak
+
+\noindent\textbf{提交内容：}实现从语言模型解码的函数。建议支持：
+
+\begin{itemize}
+  \item 为用户给定的提示词生成续写，即接收 $x_{1\ldots t}$，采样后续内容，直到遇到 \texttt{<|endoftext|>}。
+  \item 允许用户控制最大生成 token 数。
+  \item 给定温度值，在采样前对预测的下一个 token 分布进行 $\operatorname{softmax}$ 温度缩放。
+  \item 给定用户指定的阈值，进行 top-$p$ 采样 [A. Holtzman 等人，2020]，也称核采样。
+\end{itemize}
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+实现路径：\par\nopagebreak
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/blob/master/model/inference.py}} 与\par\nopagebreak
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/blob/master/model/generate.py}}
+
+其中 \texttt{inference.py} 实现了 \texttt{naive\_decode()} 函数，接受输入、分词器对象、模型对象、采样参数、随机数种子，调用模型做朴素的、没有 KV cache 的自回归推理。
+
+而 \texttt{generate.py} 提供了最终与用户交互的接口，它从命令行接受用户输入，调用 \texttt{naive\_decode()} 并打印其输出，记录推理耗时。
+
+\end{answer}
+
+\Needspace{12\baselineskip}
+\subsection{实验记录与 TinyStories}
+
+% experiment_log
+\Needspace{8\baselineskip}
+\subsubsection{实验日志（3 分）}
+{\small \noindent\texttt{experiment\_log}}\par\nopagebreak
+
+为训练和评估代码建立实验跟踪基础设施，以便根据梯度更新步数和实际经过时间跟踪实验及损失曲线。
+
+\noindent\textbf{提交内容：}实验日志基础设施代码，以及本节后续题目的实验日志（记录你尝试过的全部内容的文档）。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+
+分词器与模型的训练脚本均会将训练配置、进度等信息打印到终端。
+实践中在命令行中用 \texttt{> train.log} 将它们的输出重定向至日志文件。
+
+
+\end{answer}
+
+\Needspace{14\baselineskip}
+% learning_rate
+\Needspace{8\baselineskip}
+\subsubsection{调整学习率（2 B200 小时；3 分）}
+{\small \noindent\texttt{learning\_rate}}\par\nopagebreak
+
+学习率是最重要的待调超参数之一。基于已经训练的基础模型，回答以下问题：
+
+\Needspace{5\baselineskip}
+\noindent\textbf{(a)} 对学习率进行超参数扫描，报告最终损失；若优化器发散，则注明。
+
+\noindent\textbf{提交内容：}多个学习率对应的学习曲线，并解释超参数搜索策略。
+
+\noindent\textbf{提交内容：}一个在 TinyStories 上每 token 验证损失不超过 1.45 的模型。
+
+\textbf{低资源提示}：如果使用 CPU 或 MPS，应把处理的总 token 数降低到 40,000,000，这已足以生成相当流畅的文本。目标验证损失也可以从 1.45 放宽到 2.00。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+尝试了 $\mathrm{lr}=0.003/0.005$（baseline）$/0.0075$。
+具体配置见：\par\nopagebreak
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/tree/master/configs/lr}}\par\nopagebreak
+\noindent40,000 步训练见：\par\nopagebreak
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/tree/master/configs/tinystory}}\par
+
+各组 loss 曲线如图~\ref{fig:r15learning_rate}，可以发现：
+学习率较大时更新步长与梯度噪声更大，易在最优点附近震荡；学习率小时步长小、收敛平稳但前期慢。
+\begin{answerfigure}
+\centering
+\includegraphics[width=\linewidth]{lr/learning_rate.pdf}
+\caption{TinyStories 三组学习率下的loss曲线}\label{fig:r15learning_rate}
+\end{answerfigure}
+
+其中，$\mathrm{lr}=0.003$ 组在训练 40,000 步后，验证损失达到 $1.4187<1.45$。
+\end{answer}
+\Needspace{5\baselineskip}
+\noindent\textbf{(b)} 一个常见经验说法是，最佳学习率位于“稳定性的边缘”。研究开始出现发散的学习率与最佳学习率之间的关系。
+
+\noindent\textbf{提交内容：}一组逐渐增大学习率的学习曲线，其中至少包含一次发散运行，并分析它与收敛速度的关系。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+尝试了 $\mathrm{lr}=0.003\text{（基线）}/0.01/0.1/1.0/10$，每组训练 120 步，具体配置见：\par\nopagebreak
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/tree/master/configs/lr}}\par\nopagebreak
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/tree/master/configs/batch}}\par
+\noindent 结果见图~\ref{fig:r15stress}。
+
+\begin{answerfigure}
+\centering
+\includegraphics[width=\linewidth]{lr/stress.pdf}
+\caption{TinyStories 五组学习率下的早期 loss 曲线}\label{fig:r15stress}
+\end{answerfigure}
+
+由图可见，学习率越大，loss 下降速率可能变快，但学习率很大时训练不稳定，loss 可能反而升高，甚至发散。
+
+
+\end{answer}
+
+% batch_size_experiment
+\Needspace{8\baselineskip}
+\subsubsection{改变批次大小（1 B200 小时；1 分）}
+{\small \noindent\texttt{batch\_size\_experiment}}\par\nopagebreak
+
+把批次大小从 1 一直变化到 GPU 显存所允许的上限。中间至少尝试几个值，包括 64 和 128 等典型大小。
+
+\noindent\textbf{提交内容：}不同批次大小对应的学习曲线，必要时重新优化学习率。
+
+\noindent\textbf{提交内容：}用几句话讨论有关批次大小及其对训练影响的发现。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+尝试的配置如下表，具体配置见：\par\nopagebreak
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/tree/master/configs/batch}}\par
+
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+批次大小 & 处理 token 数 & 耗时（秒） & 千 token/秒 & 验证损失\\
+\midrule
+1 & 15,360 & 13.83 & 1.1 & 5.5752\\
+16 & 245,760 & 13.79 & 17.8 & 4.3760\\
+64 & 983,040 & 15.88 & 61.9 & 3.8677\\
+128 & 1,966,080 & 22.86 & 86.0 & 3.8170\\
+138 & 2,119,680 & 24.50 & 86.5 & 3.8886\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{answerfigure}
+\centering
+\includegraphics[width=.86\linewidth]{batch/batch_bars.pdf}
+\caption{各批次大小下的处理量、耗时、吞吐量与验证损失}\label{fig:batch_bars}
+\end{answerfigure}
+
+\begin{answerfigure}
+\centering
+\includegraphics[width=.86\linewidth]{batch/batch.pdf}
+\caption{不同批次大小下的loss曲线}\label{fig:r15batch}
+\end{answerfigure}
+如图~\ref{fig:batch_bars}、图~\ref{fig:r15batch} 所示，
+从 1 增至 16 时，耗时接近，吞吐量提高至原来的约 16 倍。从 128 增至 138 时，吞吐量仅略微增加，验证 loss 反而微微上升。
+
+这可能是因为最开始，batch 的增加显著提高了 GPU 和带宽的利用效率，但后期利用效率增加有限，而计算量的变大增大了耗时，故吞吐量仅略微增加。
+
+\end{answer}
+
+% generate
+\Needspace{8\baselineskip}
+\subsubsection{生成文本（1 分）}
+{\small \noindent\texttt{generate}}\par\nopagebreak
+
+使用解码器和训练好的检查点，报告模型生成的文本。为了获得流畅输出，可能需要调整温度、top-$p$ 等解码参数。
+
+\noindent\textbf{提交内容：}至少 256 个 token 的生成文本（或在首个 \texttt{<|endoftext|>} 处停止），简要评论其流畅性，并指出至少两个影响输出质量好坏的因素。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+
+% 已完成： 尝试调整温度、top p阈值，生成数段文本做比较
+
+使用 \texttt{tiny\_final/last.pt}（模型），配置见：\par\nopagebreak
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/blob/master/configs/tinystory/tiny_final.json}}\par
+
+调整了温度和 top-$p$ 阈值，结果如下：
+
+\noindent\textbf{prompt}：\textit{Once upon a time, Lily found a key.}
+
+\par\nopagebreak
+\noindent\begin{minipage}{\linewidth}
+\par\textbf{温度 0.65，top-$p$ 为 0.90（148 个 token）}\par\nopagebreak
+\begin{quote}\small
+She wanted to unlock the door and go inside. She put the key in the lock and turned it. The door opened, and Lily went inside. She saw a room full of toys and games. She was very happy.
+\par Lily played with the toys and games all day. She found a big box in the corner. She opened the box and saw many new toys inside. Lily was so excited. She played with the toys all day long.
+\par But then, something unexpected happened. The box started to move! Lily was surprised. The box opened, and out came a tiny dog. The dog was very cute. Lily and the dog became best friends. They played together every day. And they all lived happily ever after.
+\end{quote}
+\end{minipage}\par
+\medskip\pagebreak[1]
+\noindent\begin{minipage}{\linewidth}
+\par\textbf{温度 1.00，top-$p$ 为 0.90（148 个 token）}\par\nopagebreak
+\begin{quote}\small
+The key was hidden in her room. She thought it was a magic key. She showed it to her mom and said, "Look, mom! I found a key!"
+\par Her mom looked at the key and said, "That's not a key, Lily. It's a magic key. Let's find the one in your room." They looked under the bed, but the key was not there. Lily felt sad.
+\par Then, Lily's dog, Spot, came into her room. He had the key in his mouth. He barked and wagged his tail. Lily laughed and said, "Okay, Spot. This is my magic key. You can keep it." Spot was happy, and they played together all day.
+\end{quote}
+\end{minipage}\par
+\medskip\pagebreak[1]
+\noindent\begin{minipage}{\linewidth}
+\par\textbf{温度 1.00，top-$p$ 为 0.65（124 个 token）}\par\nopagebreak
+\begin{quote}\small
+She wanted to unlock the door and see what was inside. She put the key in the door and turned it. The door opened, and Lily saw a big room with lots of toys and games. She was so happy and played with the toys.
+\par Lily's mom came into the room and saw the room full of toys. She was surprised and said, "Wow, Lily! You found a magic key! Let's open the door and see what's inside." Lily opened the door and found a beautiful garden full of new toys. She was so happy and couldn't wait to play with her new toys.
+\end{quote}
+\end{minipage}\par
+
+输出单词与语法相对正确，但不同句子之间的逻辑关系有误（如门被反复打开），输出的风格接近于小故事，出现了 mom、toy 等常见元素；总体而言，温度、top-$p$ 阈值都能影响输出质量，温度较高、top-$p$ 较高时模型可能会输出一些更低置信度的内容。
+
+\end{answer}
+
+\Needspace{12\baselineskip}
+\subsection{架构消融与 OpenWebText}
+
+本节消融实验采用相同基线：在 TinyStories 上用 $\mathrm{lr}=0.005$ 训练的模型。
+
+具体配置见：
+
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/blob/master/configs/lr/baseline.json}}
+
+% layer_norm_ablation
+\Needspace{8\baselineskip}
+\subsubsection{移除 RMSNorm 并训练（0.5 B200 小时；1 分）}
+{\small \noindent\texttt{layer\_norm\_ablation}}\par\nopagebreak
+
+移除 Transformer 中所有 RMSNorm 并训练。采用此前的最佳学习率时会发生什么？降低学习率能否让训练稳定？
+
+\noindent\textbf{提交内容：}移除 RMSNorm 后的训练学习曲线，以及采用最佳学习率时的学习曲线。
+
+\noindent\textbf{提交内容：}用几句话评论 RMSNorm 的影响。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+
+使用训练参数关闭了 Transformer 块内的两处归一化，具体配置见\par\nopagebreak
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/tree/master/configs/norm}}\par\nopagebreak
+中的 \texttt{no\_norm.json}、
+\texttt{no\_norm\_lr\_0005.json} 和
+\texttt{no\_norm\_lr\_0015.json}。
+
+如图~\ref{fig:r15normalization}，发现 No Norm 在 $\mathrm{lr}$ 为 0.005 和 0.0015 时分别在第 514 和 1,340 步出现 \texttt{NaN}，$\mathrm{lr}$ 降至 0.0005 后才可完成训练，但验证损失仍高于预归一化基线。
+
+这说明无归一化时梯度可能持续放大，最终导致梯度爆炸、参数溢出，降低学习率也难以拉回来。
+
+
+
+
+\begin{answerfigure}
+\centering
+\includegraphics[width=\linewidth]{norm/norm_remove.pdf}
+\caption{预归一化与不归一化 的loss 曲线 }\label{fig:r15normalization}
+\end{answerfigure}
+
+\end{answer}
+
+% pre_norm_ablation
+\Needspace{8\baselineskip}
+\subsubsection{实现后归一化并训练（0.5 B200 小时；1 分）}
+{\small \noindent\texttt{pre\_norm\_ablation}}\par\nopagebreak
+
+将预归一化 Transformer 实现修改为后归一化，训练并观察结果。
+
+\noindent\textbf{提交内容：}后归一化 Transformer 的学习曲线，并与预归一化模型比较。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+
+% 已完成： 若干条loss曲线
+使用训练参数 \texttt{norm\_mode} 调整归一化层的位置，具体配置见：\par\nopagebreak
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/blob/master/configs/norm/post_norm.json}}\par\nopagebreak
+
+
+结果如图~\ref{fig:norm_order}，发现 Pre-Norm 与 Post-Norm 的 loss 下降接近，Pre-Norm 略优于 Post-Norm；这可能是因为 Pre-Norm 的残差没有经过归一化，梯度回传更稳定。
+
+
+\begin{answerfigure}
+\centering
+\includegraphics[width=\linewidth]{norm/norm_order.pdf}
+\caption{预归一化与后归一化的loss曲线}\label{fig:norm_order}
+\end{answerfigure}
+
+\end{answer}
+
+% no_pos_emb
+\Needspace{8\baselineskip}
+\subsubsection{实现 NoPE（0.5 B200 小时；1 分）}
+{\small \noindent\texttt{no\_pos\_emb}}\par\nopagebreak
+
+修改使用 RoPE 的 Transformer，完全移除位置嵌入信息，观察结果。
+
+\noindent\textbf{提交内容：}比较 RoPE 与 NoPE 性能的学习曲线。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+
+% 已完成： 两条loss曲线
+使用训练参数关闭位置编码，具体配置见：\par\nopagebreak
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/tree/master/configs/rope}}\par\nopagebreak
+
+
+结果如图~\ref{fig:r15position_encoding}，两条曲线比较接近，但有位置编码组的验证 loss 稳定低于没有位置编码组。
+这说明自注意力本身对序列顺序不敏感，但少了顺序信息的模型难以很好地拟合。
+\begin{answerfigure}
+\centering
+\includegraphics[width=\linewidth]{rope/position_encoding.pdf}
+\caption{使用和移除位置编码的 loss 曲线}\label{fig:r15position_encoding}
+\end{answerfigure}
+\end{answer}
+
+% swiglu_ablation
+\Needspace{9\baselineskip}
+\Needspace{8\baselineskip}
+\subsubsection{SwiGLU 与 SiLU（0.5 B200 小时；1 分）}
+{\small \noindent\texttt{swiglu\_ablation}}\par\nopagebreak
+
+\noindent\textbf{提交内容：}在参数量大致相同的前提下，比较 SwiGLU 与 SiLU 前馈网络性能的学习曲线。
+
+\noindent\textbf{提交内容：}用几句话讨论你的发现。
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+% 已完成： 两条loss曲线
+
+SwiGLU 有三个权重矩阵，SiLU 有两个。为保证两者参数量相近，将两者的 $d_{\mathrm{ff}}$ 分别设为 $1{,}344$、$2{,}048$。此时两者参数量分别为 $3\times512\times1344=2{,}064{,}384$ 和 $2\times512\times2048=2{,}097{,}152$，相差约 $1.6\%$。
+具体配置见：\par\nopagebreak
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/blob/master/configs/ffn/silu.json}}\par\nopagebreak
+
+
+如图~\ref{fig:r15linear} 所示，
+两条曲线高度接近，SwiGLU 微弱领先。
+理论上 SwiGLU 的门控网络表达能力略强于 SiLU，
+但本任务模型与数据规模较小，二者容量接近，差距有限。
+\begin{answerfigure}
+\centering
+\includegraphics[width=\linewidth]{ffn/linear.pdf}
+\caption{ SwiGLU 与 SiLU 的 loss 曲线}\label{fig:r15linear}
+\end{answerfigure}
+
+\end{answer}
+
+% main_experiment
+\Needspace{8\baselineskip}
+\subsubsection{在 OWT 上实验（2 B200 小时；2 分）}
+{\small \noindent\texttt{main\_experiment}}\par\nopagebreak
+
+使用与 TinyStories 相同的模型架构和总训练迭代次数，在 OpenWebText 上训练语言模型。模型表现如何？
+
+\noindent\textbf{提交内容：}语言模型在 OpenWebText 上的学习曲线。描述其损失与 TinyStories 的差异，并解释应当如何理解这些损失。
+
+\noindent\textbf{提交内容：}OpenWebText 语言模型生成的文本，格式与 TinyStories 的输出相同。文本是否流畅？明明模型和计算预算与 TinyStories 相同，为什么输出质量更差？
+
+\begin{answer}
+% 在这里填写答案，可插入公式、表格或图片。
+采用\\*
+{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/tree/master/configs/owt}}\\*
+的配置进行训练 OWT，\\*
+{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/tree/master/configs/tinystory}}\\*
+的配置训练 TinyStories，结果如图~\ref{fig:r15final40}。\par
+\begin{answerfigure}
+\centering
+\includegraphics[width=\linewidth]{final40.pdf}
+\caption{TinyStories 和 OpenWebText 的 loss 曲线}\label{fig:r15final40}
+\end{answerfigure}
+OWT 的训练与验证 loss 始终高于 TinyStories，这可能说明 OWT 上的网络文本的语言模式比 TinyStories 中的更为复杂、更难学习，也可能说明当前的训练配置不适合在 OWT 上训练。
+
+\par\nopagebreak
+\par 使用 \texttt{owt\_final/last.pt}，温度为 0.85，top-$p$ 为 0.9，种子为 336。最大 token 数为 256，结果如下：
+
+\noindent\textbf{prompt}：\textit{The city council announced on Monday that}
+\begin{quote}\small
+the controversial injunction will not be brought until Wednesday.
+\par The move follows an announcement on the Council's decision on a regulatory agreement that would eliminate housing options and give loans to build a new design and guarantee to build a new affordable housing program.
+\par The project will begin a short period of a week, the commission said.
+\par It could be a sharp time to be a member of the commission's governing board, which will make the district's plans open in October.
+\par The six-month expansion of the rule, which included the increase of the 12-day settlement in the District of Columbia County, was lifted Wednesday by the move. The agreement was dropped by the Board of Elections (HPS), where the original 238,000 acres-of-killing cornfield in the districts of 208,000 acres.
+\par "We will be happy to hear a decision by the Board of Governors that we will be standing up to as strong as a nation of the city of Columbia," said Blinder, founder of the Wisconsin-based Center for Public Policy. "Our new building will serve everyone in the state of Chicago."
+\par The commission said its decision to halt the program could eventually lead to a change in the state's housing budget.
+\end{quote}
+
+文本采用新闻报道的风格，相比于 TinyStories 上训练的文本使用了更多专有名词、高级词汇，语法基本正确。
+
+但模型的知识有限，输出的逻辑也不连贯，如输出主体从市议会转为选举机构，把 Chicago 写成州等。
+
+\end{answer}
+
+
+% leaderboard
+\Needspace{21\baselineskip}
+\subsubsection{排行榜（10 B200 小时；6 分）}
+{\small\noindent\texttt{leaderboard}}\par\nopagebreak
+
+按照上述排行榜规则训练模型，目标是在 0.75 B200 小时内尽可能降低语言模型的验证损失。
+
+\noindent\textbf{提交内容：}最终记录的验证损失、一条横轴明确为实际经过时间且少于 45 分钟的学习曲线，以及所采用方法的说明。排行榜提交应至少超过损失为 5.0 的朴素基线。提交地址：\url{https://github.com/stanford-cs336/assignment1-basics-leaderboard}。
+
+\begin{answer}
+由于没有 B200 显卡，故只在 OWT 数据集上做了大量训练，没有限时，希望尽可能降低 loss。所有实验的配置见 \href{https://github.com/cabeL001-cpu/transformer/tree/master/configs/owt}{\texttt{configs/owt}}。
+
+结果如下，验证 loss 最低约 3.3。
+\begin{center}
+\includegraphics[width=\linewidth]{owt/long.png}
+\end{center}
+
+\end{answer}
+
+\endgroup
+\normalsize
+\clearpage
+\section{拓展实验}
+
+
+\subsection{不同数据精度下的训练与推理}
+% 已完成： 三种数字精度下的loss下降曲线
+
+在同一张 RTX 5090 上使用相同的配置文件，通过调整训练脚本的数据格式参数用 FP32、FP16 和 BF16 训练。详细配置见\par\nopagebreak
+\noindent{\footnotesize \url{https://github.com/cabeL001-cpu/transformer/tree/master/configs/data_type}}。
+三组采用相应的数据格式存储权重与激活值，进行前向计算，优化器状态与参数更新均采用 FP32 计算与存储。
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{data_type/precision.pdf}
+\caption{三种数据格式的loss曲线}\label{fig:r15precision}
+\end{figure}
+
+如图 10，发现用 FP16 训练的模型未收敛，而 BF16 训练的模型虽最终收敛但训练与验证 loss 均高于基线；说明 FP16 表示的数据范围较窄，训练时数据可能溢出，导致训练稳定性下降，而 BF16 通过牺牲精度换取更大的表示范围的设计是比较有效的，能够较好地增强训练稳定性，但数据精度的降低对模型性能仍有较大的影响。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{data_type/precision_bars.pdf}
+\caption{三种精度下的训练耗时、预填充耗时、解码耗时与同权重验证损失}\label{fig:precision_bars}
+\end{figure}
+
+如图 11，发现 FP16 与 BF16 的训练与（相同权重的）推理时间反而均高于 FP32。这可能是因为硬件上没有比较适配低精度的算子，同时梯度运算时数据类型的转换增加了耗时，最终导致降低精度也无法有效提速。
+
+\Needspace{12\baselineskip}
+\subsection{用中文训练}
+
+用古文分词并训练了一个语言模型。
+
+\Needspace{8\baselineskip}
+\subsubsection{为什么用古文}
+
+\begin{itemize}
+    \item 相较于现代汉语，古文句式、文章布局相对固定，模型可能更容易在较小的训练步数内学习到古文的语言模式。
+    \item 古文表意凝练，在较小的上下文长度下就可以表达出较为完整的意思乃至情节；这比较适合低显存下模型的训练与推理。
+    \item 最重要的是，古籍没有版权，构建数据集比较容易。
+\end{itemize}
+
+
+
+
+\Needspace{8\baselineskip}
+\subsubsection{数据来源}
+% 已完成： 数据来源
+
+详见 \url{https://github.com/cabeL001-cpu/transformer/blob/master/datasets/README.md}。
+
+训练集包含十三经大部、二十四史中的前十余部等，去重后共 11,875 篇，约 1,617 万字符。
+整部留出的《汉书》和《孟子》构成验证集，共 115 篇，约 94 万字符。
+
+
+
+
+\Needspace{8\baselineskip}
+\subsubsection{训练}
+
+% 已完成： loss，
+
+模型共 4 层、16 个头、隐藏维度 512，使用 FP32 训练。
+每批 16 条长度为 256 的序列，峰值学习率为 0.001，共训练 10,000 步。
+
+详细配置见：\par\nopagebreak
+\noindent{\scriptsize \url{https://github.com/cabeL001-cpu/transformer/blob/master/configs/classical_chinese/classical_fp32.json}}\par
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{classical_chinese/classical.pdf}
+\caption{古文模型训练损失与固定窗口验证损失}\label{fig:r15classical}
+\end{figure}
+
+% 已完成： 最终loss
+
+训练结果如图 12，
+最后 100 步平均训练损失为 4.3715，验证损失为 5.0605。
+
+
+\Needspace{8\baselineskip}
+\subsubsection{输出文本}
+
+几段输出如下，温度为 $0.8$，top-$p$ 为 $0.9$。
+
+\begin{quote}
+\begin{quote}\small
+\textbf{太史公曰：}王在，所以见王也。太平之战，所以克敌也。
+
+\textbf{昔者天下未定，}今四方多虞，不可制也。汉家不务农，天下分定，况于今未复，政化斯深，不可谓可改，人怀去本，愿深思一国，思求者复怀。」于是诏从之。\par 吴孙皓时，蒋道曜专权，遂转陵相。孙皓又尝从容谓朝臣曰
+
+\textbf{孟子曰：}吾闻诸公子门人，三人以名，可以举贤，自取其次焉。\par 吾行之于道，而三者三，可以书道。吾欲与之，吾闻二三子死矣。
+\end{quote}
+\end{quote}
+
+粗体为提示词。
+第一段连续使用“所以……也”，说明模型学到了论断的句式。第二段也能写出“于是诏从之”等史书用语。
+
+但输出句间仍然缺少逻辑关系。模型只能模仿古文的局部表达，仍难维持较长的叙事。
+
+
+
+
+\Needspace{10\baselineskip}
+\section{待改进的地方}
+限于时间，项目实现仍有许多性能上的不足和可以改进的地方，将其中比较主要的列出如下：
+\begin{itemize}
+    \item 模型的多头注意力的计算中，采用了 \texttt{for} 循环的方式做每一个头的前向和反向计算；应该用一个高维张量把所有注意力头合并计算，以提高并行度。
+    \item 如前所述，模型能使用 3 种数据格式做训练与推理；然而，模型的激活值、权重、梯度只能用相同的数据格式存储，这可能不利于性能的最大化；例如，用 FP32 存储权重、训练时前向计算使用 BF16，梯度存储使用 FP32 可能是更好的选择。
+    \item 代码架构方面，分词器部分的代码有一些重复实现的逻辑，如训练、解码、数据预处理时的预切词逻辑比较相似，但由于架构设计的失误，没有实现一个可以共用的接口，而是将相似的逻辑实现了 3 遍。
+    \item 还有一些性能缺陷，如日志每训练一轮会打印一次 loss，没有实现梯度累积等；这些因素可能不利于训练的效率。
+\end{itemize}
+\Needspace{10\baselineskip}
+\section{人工智能工具使用说明}
+
+代码实现中，除 \texttt{experiments/} 文件夹外的代码与文档均为手写。
+
+使用了大语言模型进行一些实验并整理实验数据，其生成的实验与作图脚本放在 \texttt{experiments/} 中。
+
+本报告的模板由大语言模型生成，内容为手写；大语言模型指出了本报告的语法、内容、语言错误后，再由我修改。
+
+使用了大语言模型审查代码问题、做正确性检查、解释实验数据、介绍 Latex 语法。
+
+
+\end{document}
