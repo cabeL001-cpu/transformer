@@ -2,5 +2,9 @@
 __pycache__/
 runs/
 model_runs/
-dataset/
 
+/datasets/*
+!/datasets/README.md
+
+# 文件太大了，把它分成小文件
+/experiments/data/owt/train_loss.csv
