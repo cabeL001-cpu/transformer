@@ -84,7 +84,7 @@ def eval_model(Mymodel: LanguageModel, valid_dataset: Path, seq_length: int, sta
             x = np.load(valid_dataset, mmap_mode='r')
             total_length = x.shape[-1]
             batch_size = len(starts)
-            device = Mymodel.norm.weight.device
+            device = next(Mymodel.parameters()).device
 
             assert max(starts) + seq_length < x.shape[-1] and 0 <= min(starts)
             assert Mymodel.rope is None or seq_length <= Mymodel.rope.max_seq_len

@@ -119,7 +119,7 @@ def learning_rate_schedule(t: int, alpha_max: float, alpha_min: float, T_w: int,
     输出
     学习率 lr: float
     """
-    assert t >= 0 and 0 <= alpha_max <=1 and 0 <= alpha_min <= 1 and alpha_max > alpha_min and T_w > 0 and T_c > 0 and T_w < T_c
+    assert t >= 0 and math.isfinite(alpha_max) and 0 <= alpha_min < alpha_max and 0 < T_w < T_c
 
     if t < T_w:
         return t / T_w * alpha_max
