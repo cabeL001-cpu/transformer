@@ -17126,7 +17126,50 @@
         "n": 256,
         "text": " the controversial injunction will not be brought until Wednesday.\n\nThe move follows an announcement on the Council's decision on a regulatory agreement that would eliminate housing options and give loans to build a new design and guarantee to build a new affordable housing program.\n\nThe project will begin a short period of a week, the commission said.\n\nIt could be a sharp time to be a member of the commission's governing board, which will make the district's plans open in October.\n\nThe six-month expansion of the rule, which included the increase of the 12-day settlement in the District of Columbia County, was lifted Wednesday by the move. The agreement was dropped by the Board of Elections (HPS), where the original 238,000 acres-of-killing cornfield in the districts of 208,000 acres.\n\n\"We will be happy to hear a decision by the Board of Governors that we will be standing up to as strong as a nation of the city of Columbia,\" said Blinder, founder of the Wisconsin-based Center for Public Policy. \"Our new building will serve everyone in the state of Chicago.\"\n\nThe commission said its decision to halt the program could eventually lead to a change in the state's housing budget."
       }
-    ]
+    ],
+    "long_best_512": {
+      "windows": 512,
+      "context": 512,
+      "protocol": "independent_512",
+      "checkpoints": [
+        {
+          "best_step": 1000500,
+          "best_loss": 3.483990866690874,
+          "best_checkpoint": "model_runs/owt_scratch_134m_fp32_b4_ctx1024_1050k/best.pt",
+          "source": "CPU fixed-window evaluation"
+        },
+        {
+          "best_step": 1272500,
+          "best_loss": 3.4508512429893017,
+          "best_checkpoint": "model_runs/owt134_b8_ctx512_tf32_dec16_main/best.pt",
+          "source": "CPU fixed-window evaluation"
+        },
+        {
+          "best_step": 1420000,
+          "best_loss": 3.3509732261300087,
+          "best_checkpoint": "model_runs/owt134_b8_ctx512_tf32_dec16_cool/best.pt",
+          "source": "experiments/data/owt/val_loss.csv"
+        },
+        {
+          "best_step": 1440500,
+          "best_loss": 3.3471499159932137,
+          "best_checkpoint": "model_runs/owt16_a/best.pt",
+          "source": "verified identical weights to model_runs/owt16_a/last.pt"
+        },
+        {
+          "best_step": 1460500,
+          "best_loss": 3.3435569778084755,
+          "best_checkpoint": "model_runs/owt16_deep/best.pt",
+          "source": "verified identical weights to model_runs/owt16_deep/last.pt"
+        },
+        {
+          "best_step": 1530000,
+          "best_loss": 3.33994347974658,
+          "best_checkpoint": "model_runs/dec16_plus5h/best.pt",
+          "source": "CPU fixed-window evaluation"
+        }
+      ]
+    }
   },
   "source_catalog": {
     "long": {

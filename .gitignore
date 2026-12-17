@@ -6,5 +6,14 @@ model_runs/
 /datasets/*
 !/datasets/README.md
 
+# 保留古文数据来源清单
+!/datasets/classical_chinese/
+/datasets/classical_chinese/*
+!/datasets/classical_chinese/source/
+/datasets/classical_chinese/source/*
+!/datasets/classical_chinese/source/sources.json
+!/datasets/classical_chinese/source/history-sources.json
+!/datasets/classical_chinese/source/expansion-sources.json
+
 # 文件太大了，把它分成小文件
 /experiments/data/owt/train_loss.csv

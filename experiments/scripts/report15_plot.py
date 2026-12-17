@@ -1,4 +1,5 @@
 """Rebuild report plots from the common train, validation and timing records."""
+from pathlib import Path
 from plot_losses import style, plt, np, figure_dir
 from experiment_store import read_rows, report
 
@@ -9,7 +10,8 @@ def pair(title,left,right,x="Update"):
  fig,axes=plt.subplots(1,2,figsize=(10,3.25))
  for a,t in zip(axes,(left,right)):
   style(a);a.set_xlabel(x);a.set_ylabel("Cross-entropy");a.set_title(t)
- fig.suptitle(title,fontsize=11)
+ if title is not None:
+  fig.suptitle(title,fontsize=11)
 def save(name):
  h,l=axes[0].get_legend_handles_labels()
  fig.legend(h,l,ncol=len(l),loc="lower center",frameon=False,fontsize=9)
@@ -55,8 +57,8 @@ def sweep(name,title,groups_and_runs):
     save(name)
 
 
-def main():
-    pair("40,000 updates   /   context 256","Training (100-step mean)","Validation")
+def plot_final40():
+    pair(None, "Training (100-step mean)", "Validation", "Step")
     for group,name,label,color in [("tinystory","tiny_final","TinyStories",colors[0]),
                                    ("owt","owt_final","OpenWebText",colors[1])]:
         a=series(group,"train_loss",[name])[name]
@@ -64,6 +66,54 @@ def main():
         curve(axes[0],averaged(a,100),label,color)
         curve(axes[1],[(s,l) for s,l,_ in b],label,color,True)
     save("final40")
+    return a, b
+
+
+def long_owt_training(records, last_step):
+    # Drop steps repeated on restart and stop at the last plotted best checkpoint.
+    limits = {Path(row["best_checkpoint"]).parent.name: last_step for row in records}
+    limits.update({
+        "owt_scratch_134m_fp32_b8_pilot_first_attempt": 4000,
+        "owt_scratch_134m_fp32_b8_pilot": 5000,
+        "owt_scratch_134m_fp32_b4_ctx1024_550500_probe": 550500,
+        "owt_scratch_134m_fp32_b4_ctx1024_750k_oom_01": 700500,
+        "owt_scratch_134m_fp32_b4_ctx1024_750k_oom_02": 701000,
+        "owt_scratch_134m_fp32_b4_ctx1024_1050k": 1000500,
+    })
+    width = 100
+    steps = np.arange(width, last_step + 1, width)
+    totals = np.zeros(len(steps))
+    counts = np.zeros(len(steps), dtype=int)
+    for row in read_rows("owt", "train_loss"):
+        if row["run"] not in limits or not row["step"] or not row["loss"]:
+            continue
+        step = int(row["step"])
+        if step > min(limits[row["run"]], steps[-1]):
+            continue
+        bucket, offset = divmod(step - 1, width)
+        count = int(row["recorded_steps"])
+        if not 0 < count <= offset + 1:
+            raise ValueError(f"Training loss record crosses a {width}-step boundary: {row}")
+        totals[bucket] += float(row["loss"]) * count
+        counts[bucket] += count
+    if np.any(counts > width):
+        raise ValueError("Overlapping steps in the OWT training curve")
+    # The last run already logs means. Weight each by the number of updates recorded.
+    means = np.divide(totals, width, out=np.full(len(steps), np.nan), where=counts == width)
+    return zip(steps, means)
+
+
+def plot_owt_long():
+    records = report("owt", "long") + report("owt", "long_best_512")["checkpoints"]
+    points = sorted((row["best_step"], row["best_loss"]) for row in records)
+    pair(None, "Training (100-step mean)", "Validation", "Step")
+    curve(axes[0], long_owt_training(records, points[-1][0]), "OpenWebText", colors[1])
+    curve(axes[1], points, "OpenWebText", colors[1], True)
+    save("long")
+
+
+def main():
+    a, b = plot_final40()
     pair("OpenWebText   /   first 17,000 updates","Training (100-step mean)","Checkpoint evaluation","Elapsed minutes")
     early=[(s,l,t/60) for s,l,t in a if s<=17000]
     times={s:t for s,_,t in early}
@@ -84,13 +134,7 @@ def main():
             curve(axes[0],averaged(train[run],25),label,color)
             curve(axes[1],[(s,l) for s,l,_ in val[run]],label,color,True)
         save(name)
-    rec=report("owt","long")
-    pair("OWT 134M   /   512 independent windows of length 512","Full trajectory","Last 450k updates","Update (thousands)")
-    for key,color in zip(("last","best"),colors):
-        for ax,start in zip(axes,(0,550000)):
-            curve(ax,[(row[key+"_step"]/1000,row[key+"_loss"]) for row in rec if row["last_step"]>=start],
-                  key+".pt",color,True)
-    save("long")
+    plot_owt_long()
     sweep("batch","TinyStories   /   batch size",
           [("batch",f"short_b{b}",f"B = {b}") for b in (1,16,64,128,138)])
     sweep("stress","TinyStories   /   peak learning rate",
