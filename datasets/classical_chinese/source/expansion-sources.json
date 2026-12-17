@@ -1,0 +1,37 @@
+{
+  "24229": {
+    "url": "https://gutenberg.pglaf.org/cache/epub/24229/pg24229.txt",
+    "bytes": 44692,
+    "sha256": "2c45e183d35662d3d08869e1dd05c517e56015bffd5e0e99374e7de9cb00c0a4"
+  },
+  "27026": {
+    "url": "https://gutenberg.pglaf.org/cache/epub/27026/pg27026.txt",
+    "bytes": 1118676,
+    "sha256": "896e5c4cbba8fc9b2a793b56ce87865243f87c278d686ee53125270eb8ed0e5e"
+  },
+  "25130": {
+    "url": "https://gutenberg.pglaf.org/cache/epub/25130/pg25130.txt",
+    "bytes": 528255,
+    "sha256": "a9d16d148f50a3f49489b2dd7e2949dbf6dfedbd84e3eec21e30e785680c470a"
+  },
+  "25315": {
+    "url": "https://gutenberg.pglaf.org/cache/epub/25315/pg25315.txt",
+    "bytes": 325633,
+    "sha256": "4481d3d1893887aca9ca5f229d3fc5282ca20a28c51d8746a199307b7766ee39"
+  },
+  "25362": {
+    "url": "https://gutenberg.pglaf.org/cache/epub/25362/pg25362.txt",
+    "bytes": 244642,
+    "sha256": "e83a2e8c75b416c9d02e080393fdf93fc8bd19986a9b6e7d395fc5b0ec6890cd"
+  },
+  "25173": {
+    "url": "https://gutenberg.pglaf.org/cache/epub/25173/pg25173.txt",
+    "bytes": 274841,
+    "sha256": "56ff98b635cca60af3e20f3e099f67a209b6b7c44ebbcd3ff63332baf62d1f16"
+  },
+  "25214": {
+    "url": "https://gutenberg.pglaf.org/cache/epub/25214/pg25214.txt",
+    "bytes": 84709,
+    "sha256": "f5635d4a1a75d8306eae6c537742b313570f2a4050af19a1bca3bcbd159ee4e4"
+  }
+}

@@ -17,6 +17,9 @@
 - 《史记》《三国志》《世说新语》《聊斋志异》《子不语》《阅微草堂笔记》等： [source/sources.json](classical_chinese/source/sources.json)、[source/history-sources.json](classical_chinese/source/history-sources.json) 和 [source/expansion-sources.json](classical_chinese/source/expansion-sources.json)。
 - 《太平广记》： [Kanseki Repository](https://github.com/kanripo/KR3l0118/tree/7990feeb9c302e37942661d1b29abc22818cc204) 和[维基文库](https://zh.wikisource.org/wiki/太平廣記)
 
+古文预训练按书划分，整部《汉书》和《孟子》留作验证集，其余书目去重后用于训练。
+
+
 ## 哈希值
 
 
